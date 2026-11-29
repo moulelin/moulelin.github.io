@@ -1,16 +1,16 @@
 {
   "pet": {
-    "hunger": 99.90589583333333,
-    "hungerAt": 1795781393553,
-    "mood": 98,
-    "akiHunger": 99.91995138888889,
-    "fed": 260,
-    "pet": 5442,
+    "hunger": 99.80388888888888,
+    "hungerAt": 1795884169703,
+    "mood": 97,
+    "akiHunger": 99.80952083333332,
+    "fed": 265,
+    "pet": 5629,
     "hit": 27,
-    "akiFed": 24
+    "akiFed": 29
   },
   "gacha": {
-    "earned": 183,
+    "earned": 189,
     "spent": 180,
     "got": [
       0,
@@ -32,20 +32,20 @@
       24,
       25
     ],
-    "lastDay": "2026-11-27",
+    "lastDay": "2026-11-28",
     "voucher": null,
     "match": {
-      "lv": 41
+      "lv": 42
     },
     "memo": {
       "best": {
+        "hard": 20,
         "easy": 9,
-        "mid": 14,
-        "hard": 20
+        "mid": 14
       }
     },
     "catch": {
-      "best": 590
+      "best": 610
     },
     "advent": {
       "e": 2,
@@ -53,10 +53,10 @@
       "open": []
     }
   },
-  "updatedAt": 1795781393553,
+  "updatedAt": 1795884169703,
   "life": {
-    "xp": 735,
-    "xpDay": "2026-11-27",
+    "xp": 760,
+    "xpDay": "2026-11-28",
     "xpToday": 25,
     "diary": {
       "2026-10-29": {
@@ -402,12 +402,25 @@
         "fed": 7,
         "visit": 1,
         "wx": 1
+      },
+      "2026-11-28": {
+        "ball": 2,
+        "catch": 3,
+        "fed": 10,
+        "hug": 1,
+        "lv": 8,
+        "m3": 1,
+        "memo": 1,
+        "pet": 187,
+        "visit": 1,
+        "wx": 3
       }
     },
     "wear": {
+      "back": "cape",
       "head": "flower",
       "neck": "scarf"
     },
-    "wearAt": 1795602036346
+    "wearAt": 1795883897484
   }
 }
