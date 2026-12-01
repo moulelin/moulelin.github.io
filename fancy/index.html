@@ -2429,12 +2429,47 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   function cid(y, n) { return 'x' + y + '-' + pad(n); }
   function wallet() {   // vouchers won this season, newest first
     var y = XM && XM.preview ? XM.y : ADV.y, list = XM && XM.preview ? PV : ADV.open;
-    return list.filter(function (n) { return ADVENT[n] && ADVENT[n].t !== 'miss'; }).sort(function (a, b) { return b - a; })
+    var ws = list.filter(function (n) { return ADVENT[n] && ADVENT[n].t !== 'miss'; }).sort(function (a, b) { return b - a; })
       .map(function (n) { return { n: n, id: cid(y, n), g: ADVENT[n], r: (COUPONS_RT[cid(y, n)] || {}).redeemedAt }; });
+    if (!(XM && XM.preview)) Object.keys(BONUS).forEach(function (n) {
+      n = +n;
+      if (list.indexOf(n) >= 0 && hasBonus(n)) ws.push({ n: n, id: bid(y, n), g: BONUS[n], r: (COUPONS_RT[bid(y, n)] || {}).redeemedAt, b: 1 });
+    });
+    return ws;
   }
-  function ticket(g, n, r) {
+  /* a one-off surprise: tapping the Dec 1 milk tea voucher doubles it, because 林谋乐's AAAI paper got in.
+     The extra voucher lives in the cloud next to the others (key + 'b'), so redeem.html lists it too. */
+  var BONUS = { 1: { k: '奶茶兑换券', i: '🧋', x: '林谋乐中 AAAI 啦，奶茶翻倍！凭此券可以再向他兑换一杯奶茶。', tag: 'AAAI 庆祝加赠' } };
+  var BONUS_KEY = 'fancy-bonus';
+  function bid(y, n) { return cid(y, n) + 'b'; }
+  function bonusMine() { try { return JSON.parse(localStorage.getItem(BONUS_KEY) || '[]'); } catch (e) { return []; } }
+  function hasBonus(n) { var id = bid(ADV.y, n); return !!COUPONS_RT[id] || bonusMine().indexOf(id) >= 0; }
+  function bonusReady(n) { return !!BONUS[n] && !(XM && XM.preview) && advOpened(n) && !hasBonus(n); }
+  function putBonus(n) {
+    var g = BONUS[n];
+    fetch(couponsUrl() + '/' + bid(ADV.y, n) + '.json', { method: 'PATCH',
+      body: JSON.stringify({ name: g.k + '（' + g.tag + '）', icon: g.i, text: g.x, day: n, year: ADV.y, at: Date.now() }) }).catch(function () {});
+  }
+  function showBonus(n, fresh) {
+    var g = BONUS[n], r = (COUPONS_RT[bid(ADV.y, n)] || {}).redeemedAt;
+    modal.hidden = false;
+    modal.innerHTML = '<div class="card-w ssr"><span class="rar" style="--c:linear-gradient(135deg,#ffc94d,#ff7a9c)">🎉 好消息</span>' +
+      '<p class="msg">林谋乐中 AAAI 了！<br>奶茶券翻倍 🧋🧋</p>' + ticket(g, n, r, g.tag) +
+      '<p class="no">' + (fresh ? '再送你一张奶茶券，已经放进「我的兑换券」啦 💗' : r ? '这张已经兑换过啦 💗' : '这是多送你的那一张，截图给 Moral 就能兑现') + '</p>' +
+      '<button type="button" class="close">' + (fresh ? '收下啦 💗' : '好的 💗') + '</button></div>';
+    modal.querySelector('.close').addEventListener('click', closeModal);
+  }
+  function claimBonus(n) {
+    var id = bid(ADV.y, n), mine = bonusMine();
+    if (mine.indexOf(id) < 0) { mine.push(id); try { localStorage.setItem(BONUS_KEY, JSON.stringify(mine)); } catch (e) {} }
+    COUPONS_RT[id] = COUPONS_RT[id] || { at: Date.now() };
+    putBonus(n); renderAdvent();
+    fireworks(3000); say('奶茶翻倍啦！🧋🧋', 2800);
+    showBonus(n, true);
+  }
+  function ticket(g, n, r, tag) {
     return '<div class="ticket' + (r ? ' used' : '') + '"><div class="t-main"><span class="t-k">MORAL · CHRISTMAS COUPON</span><b>' + g.k + '</b><span class="t-d">' + esc(g.x) + '</span>' +
-      '<span class="t-f">12 月 ' + n + ' 日抽到 · ' + (r ? '已兑换 ✓ ' + when(r) : '还没兑换 · 找 Moral 兑现') + '</span></div><div class="t-stub"><b>' + g.i + '</b>' + (r ? '已用' : '券') + '</div></div>';
+      '<span class="t-f">' + (tag || '12 月 ' + n + ' 日抽到') + ' · ' + (r ? '已兑换 ✓ ' + when(r) : '还没兑换 · 找 Moral 兑现') + '</span></div><div class="t-stub"><b>' + g.i + '</b>' + (r ? '已用' : '券') + '</div></div>';
   }
   function renderAdvent() {
     var ws = wallet();
@@ -2444,7 +2479,8 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     var left = ws.filter(function (v) { return !v.r; }).length;
     $('#advWalletN').textContent = ws.length + ' 张 · ' + (left ? left + ' 张还没用' : '全部兑换完啦');
     $('#advWallet').innerHTML = ws.map(function (v) {
-      return '<button type="button" class="wl' + (v.r ? ' used' : '') + '" data-n="' + v.n + '"><span class="wl-i">' + v.g.i + '</span><b>' + v.g.k.replace('兑换券', '') + '</b><small>' + (v.r ? '已兑换' : '未使用') + '</small></button>';
+      return '<button type="button" class="wl' + (v.r ? ' used' : '') + '" data-n="' + v.n + '"' + (v.b ? ' data-b="1"' : '') + '><span class="wl-i">' + v.g.i + '</span><b>' + v.g.k.replace('兑换券', '') + (v.b ? ' ×2' : '') + '</b><small>' +
+        (v.b ? (v.r ? '加赠 · 已兑换' : '加赠 · 未使用') : bonusReady(v.n) ? '点我有惊喜 ✨' : v.r ? '已兑换' : '未使用') + '</small></button>';
     }).join('');
     if (!XM) return;
     var html = '';
@@ -2462,7 +2498,8 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       todo.length ? '🐶 ' + (todo.length === 1 && todo[0] === XM.day ? '今天还没抽，点一下 ' + XM.day + ' 号试试手气' : '有 ' + todo.length + ' 次抽奖等你') + ' 🎁' :
       XM.day < 25 ? '🐶 今天抽过啦，明天再来 ✨' : '🎄 全部抽完啦，圣诞快乐！';
   }
-  function showGift(n) {
+  function showGift(n, tapped) {
+    if (tapped && bonusReady(n)) { claimBonus(n); return; }
     var g = ADVENT[n], body, y = XM && XM.preview ? XM.y : ADV.y, r = (COUPONS_RT[cid(y, n)] || {}).redeemedAt;
     if (g.t === 'miss') body = '<p class="msg">' + esc(MISS[n % MISS.length]).replace(/\n/g, '<br>') + '</p>';
     else if (g.t === 'big') body = '<div class="adv-letter">' + esc(g.letter) + '</div>' + ticket(g, n, r) + '<p class="no">爱心币 +' + g.c + ' 💗</p>';
@@ -2488,7 +2525,11 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       if (r === undefined) return;
       COUPONS_RT = r || {};
       if (!(XM && XM.preview)) wallet().forEach(function (v) {   // vouchers won while offline reach redeem.html now
-        if (!COUPONS_RT[v.id]) putCoupon(v.n);
+        if (!COUPONS_RT[v.id] && !v.b) putCoupon(v.n);
+      });
+      if (!(XM && XM.preview)) Object.keys(BONUS).forEach(function (n) {
+        var id = bid(ADV.y, +n);
+        if (bonusMine().indexOf(id) >= 0 && !COUPONS_RT[id]) { COUPONS_RT[id] = { at: Date.now() }; putBonus(+n); }
       });
       renderAdvent();
     });
@@ -2498,13 +2539,16 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     fetch(couponsUrl() + '/' + cid(ADV.y, n) + '.json', { method: 'PATCH',
       body: JSON.stringify({ name: g.k, icon: g.i, text: g.x, day: n, year: ADV.y, at: Date.now() }) }).catch(function () {});
   }
-  $('#advWallet').addEventListener('click', function (e) { var b = e.target.closest('.wl'); if (b) showGift(+b.dataset.n); });
+  $('#advWallet').addEventListener('click', function (e) {
+    var b = e.target.closest('.wl'); if (!b) return;
+    if (b.dataset.b) showBonus(+b.dataset.n); else showGift(+b.dataset.n, true);
+  });
   if (XM) {
     $('#advGrid').addEventListener('click', function (e) {
       var b = e.target.closest('.adv-d'); if (!b) return;
       var n = +b.dataset.n;
       if (n > XM.day) { toast(n - XM.day === 1 ? '明天才能抽哦 🎄' : '还要等 ' + (n - XM.day) + ' 天才能抽哦 🎄'); return; }
-      if (advOpened(n)) { showGift(n); return; }
+      if (advOpened(n)) { showGift(n, true); return; }
       interact();
       if (XM.preview) PV.push(n);
       else {
