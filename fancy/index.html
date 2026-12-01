@@ -2459,7 +2459,13 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       '<button type="button" class="close">' + (fresh ? '收下啦 💗' : '好的 💗') + '</button></div>';
     modal.querySelector('.close').addEventListener('click', closeModal);
   }
-  function claimBonus(n) {
+  function claimBonus(n) {   // ask the cloud first: it may already have been claimed on her other device
+    getJSON(couponsUrl() + '.json').then(function (r) {
+      if (r && r[bid(ADV.y, n)]) { COUPONS_RT = r; renderAdvent(); showBonus(n); return; }
+      claimNow(n);
+    });
+  }
+  function claimNow(n) {
     var id = bid(ADV.y, n), mine = bonusMine();
     if (mine.indexOf(id) < 0) { mine.push(id); try { localStorage.setItem(BONUS_KEY, JSON.stringify(mine)); } catch (e) {} }
     COUPONS_RT[id] = COUPONS_RT[id] || { at: Date.now() };
@@ -2566,6 +2572,9 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   renderAdvent();
   onEnter.push(loadCoupons);
+  // keep the vouchers fresh while the page stays open (a new one, or one just redeemed)
+  setInterval(function () { if (document.visibilityState === 'visible' && modal.hidden) loadCoupons(); }, 120000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !document.body.classList.contains('gated')) loadCoupons(); });
   if (FEST && FEST.xmas) {
     yard.classList.add('xmas');
     yard.insertAdjacentHTML('beforeend', '<span class="xtree" aria-hidden="true">🎄</span><span class="xgifts" aria-hidden="true">🎁🎁</span>');
