@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>单词本</title>
+<style>
+  :root { --bg: #f2f2f5; --ink: #1d1d1f; --muted: #86868b; --line: #e3e3e8; --pink: #e9577f; --chip: #e8e8ed; --dark: #1d1d1f;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: 26px 16px 60px; background: var(--bg); color: var(--ink); font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; text-align: center; }
+  .sub { color: var(--muted); text-align: center; margin: 0 0 18px; font-size: 14px; line-height: 1.6; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .bank { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  .bank b { font-size: 36px; font-variant-numeric: tabular-nums; }
+  .bank small { color: var(--muted); }
+  .gift { display: grid; gap: 8px; margin-top: 12px; }
+  .gift input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; outline: none; }
+  .gift input:focus { border-color: var(--ink); }
+  .gift .btns { display: flex; gap: 8px; }
+  .gift button { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 9px 0; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .gift button.all { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .gift button:disabled { opacity: .45; cursor: default; }
+  .note { min-height: 20px; margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+  .note.ok { color: #2f9e6b; }
+  .note.err { color: var(--pink); }
+  h3 { font-size: 16px; margin: 26px 0 8px; }
+  .hist { display: grid; gap: 6px; }
+  .hist div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  .hist small { color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; }
+
+  .hud { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; margin: 22px 0 10px; }
+  .hud b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sp-wrap { position: relative; min-height: 380px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 14px 18px; box-shadow: var(--shadow); text-align: center; }
+  .sp-pos { color: var(--muted); font-size: 13px; min-height: 18px; }
+  .sp-cn { font-size: 24px; font-weight: 600; margin: 2px 0 6px; min-height: 32px; }
+  .sp-ex { margin: 0 auto 14px; max-width: 380px; color: var(--muted); font-size: 15px; line-height: 1.6; font-style: italic; min-height: 24px; }
+  .sp-ex b { font-style: normal; color: var(--ink); letter-spacing: .1em; }
+  .sp-say { display: inline-block; margin: 0 0 16px; border: 0; border-radius: 999px; padding: 6px 14px; background: var(--chip); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .sp-slots { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 30px)); justify-content: center; gap: 4px; min-height: 42px; }
+  .sp-slot { height: 42px; border-bottom: 3px solid #d2d2d7; display: grid; place-items: end center; padding-bottom: 4px; font-size: 22px; font-weight: 600; }
+  .sp-slot.on { border-color: var(--ink); }
+  .sp-slot.cur { border-color: var(--pink); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { border-color: #f4b4c6; } }
+  .sp-slots.ok .sp-slot { border-color: #2f9e6b; color: #2f9e6b; }
+  .sp-slots.bad { animation: nope .4s; }
+  @keyframes nope { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .sp-slots.reveal .sp-slot { border-color: var(--pink); color: var(--pink); }
+  .sp-left { color: var(--muted); font-size: 13px; margin: 8px 0 0; min-height: 20px; }
+  .sp-kb { display: grid; gap: 6px; margin-top: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .sp-kb .row { display: flex; justify-content: center; gap: 4px; }
+  .sp-kb button { flex: 0 1 34px; min-width: 0; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 2px 0 #e3e3e8; font: inherit; font-size: 18px; font-weight: 500; cursor: pointer; }
+  .sp-kb button:active { transform: translateY(1px); box-shadow: none; background: var(--chip); }
+  .sp-kb button.del { flex-basis: 52px; font-size: 16px; background: var(--chip); }
+  .sp-ctl { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+  .sp-ctl button, .book { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .over { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; border-radius: 22px; background: rgba(242,242,245,.96); }
+  .over p { margin: 4px 0; }
+  .big { font-size: 26px; font-weight: 700; }
+  .go { margin-top: 12px; border: 0; border-radius: 999px; padding: 12px 24px; background: var(--dark); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .go.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .list { display: grid; gap: 4px; max-height: 190px; overflow: auto; margin: 10px 0 4px; text-align: left; }
+  .w { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 5px 10px; background: #e3f6ec; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+  .w.bad { background: #fff0f3; }
+  .w small { color: var(--muted); font-size: 12px; }
+  .w span { margin-left: auto; }
+  .cap { text-align: center; min-height: 22px; margin: 12px 0 6px; font-size: 15px; }
+  .under { text-align: center; }
+  /* embedded in Fancy's page: practice only */
+  .embed body { padding: 2px 2px 10px; background: transparent; }
+  .embed h1, .embed .sub, .embed h3, .embed #hist, .embed #lb, .embed .gift, .embed #note { display: none !important; }
+  .embed #bankCard { padding: 10px 14px; margin-bottom: 4px; }
+  .embed .hud { margin-top: 0; }
+/* 背单词排行榜 */
+  .lb { margin: 18px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 14px 14px 10px; box-shadow: var(--shadow); text-align: left; }
+  .lb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .lb-head > b { font-size: 16px; }
+  .lb-tabs { display: flex; gap: 2px; padding: 3px; margin: 0; background: var(--chip); border-radius: 999px; }
+  .lb-tabs button { border: 0; border-radius: 999px; padding: 5px 12px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .lb-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  .lb-row { display: grid; grid-template-columns: 26px auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; background: var(--bg); margin-bottom: 6px; }
+  .lb-row.me { background: #fff7f9; box-shadow: inset 0 0 0 1px #f4b4c6; }
+  .lb-m { font-size: 20px; text-align: center; }
+  .lb-n { font-weight: 600; font-size: 15px; }
+  .lb-s { text-align: right; color: var(--muted); font-size: 13px; }
+  .lb-s b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+  .lb-say { text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 4px; }
+  .lb-t { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .lb-t th, .lb-t td { padding: 5px 4px; text-align: center; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .lb-t th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .lb-t td:first-child, .lb-t th:first-child { text-align: left; color: var(--muted); }
+  .lb-t b { color: #2f9e6b; }
+  .lb-t i { font-style: normal; color: var(--pink); }
+  .lb-0 { color: #c7c7cc; }
+  @media (max-width: 380px) { .sp-slots { gap: 3px; } .sp-slot { font-size: 19px; } .sp-kb .row { gap: 3px; } .sp-kb button { height: 42px; font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>林谋乐背单词 🔤</h1>
+  <p class="sub">雅思高级词汇 · 第一次就拼对的词攒 0.3 份狗粮<br>这里的狗粮不能喂狗，只能送给 Fancy</p>
+
+  <div class="card" id="bankCard">
+    <div class="bank"><b id="mine">0</b><span>份狗粮</span><small id="mineSub"></small></div>
+    <div class="gift">
+      <input id="msg" maxlength="40" placeholder="想对她说的话（可以不写）">
+      <div class="btns"><button type="button" data-n="5">送 5 份</button><button type="button" data-n="10">送 10 份</button><button type="button" class="all" data-all>全部送给她</button></div>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <div class="hud"><span>第 <b id="spN">1</b> / <span id="spLen">10</span> 个</span><span>得分 <b id="spScore">0</b></span><span>最高 <b id="spBest">-</b></span></div>
+  <div class="sp-wrap">
+    <div class="sp-pos" id="spPos"></div>
+    <div class="sp-cn" id="spCn"></div>
+    <p class="sp-ex" id="spEx"></p>
+    <button type="button" class="sp-say" id="spSay">🔊 听发音</button>
+    <div class="sp-slots" id="spSlots"></div>
+    <p class="sp-left" id="spLeft"></p>
+    <div class="sp-kb" id="spKb"></div>
+    <div class="sp-ctl"><button type="button" id="spSkip">不会 ⏭</button></div>
+    <div class="over" id="spOver"></div>
+  </div>
+  <p class="cap" id="spCap"></p>
+  <div class="under"><button type="button" class="book" id="spBook">📒 错词本 · <b id="spBookN">0</b> 个</button></div>
+  <div class="card" id="bookBox" hidden style="margin-top:10px"></div>
+
+  <div class="lb" id="lb">
+    <div class="lb-head"><b>🏆 背单词排行榜</b><div class="lb-tabs" id="lbTabs"><button type="button" data-r="today" class="on">今天</button><button type="button" data-r="week">近 7 天</button><button type="button" data-r="all">总共</button></div></div>
+    <div id="lbBody"></div>
+  </div>
+
+  <h3>送过的狗粮 🎁</h3>
+  <div class="hist" id="hist"><p class="empty">还没送过</p></div>
+</div>
+<script>
+(function () {
+  var DB = 'https://fancy-9e6a8-default-rtdb.europe-west1.firebasedatabase.app/fancy/';
+  var ME_URL = DB + 'moral.json', GIFTS_URL = DB + 'gifts', KEY = 'moral-words-v1', ROUND = 10;
+  var WORDS = [["aberration", "n.", "异常；反常", "One bad result was an ___, not a trend."], ["acquiesce", "v.", "默许；勉强同意", "She would not ___ to their demands."], ["alleviate", "v.", "缓解", "The new bridge will ___ traffic congestion."], ["ameliorate", "v.", "改善", "The government took steps to ___ poverty."], ["anomaly", "n.", "反常现象", "The warm winter was a climate ___."], ["antithesis", "n.", "对立面", "His views are the ___ of mine."], ["arduous", "adj.", "艰巨的", "It was an ___ climb to the top."], ["articulate", "adj.", "表达清晰的", "She is a confident and ___ speaker."], ["benevolent", "adj.", "仁慈的；慈善的", "He was a ___ employer who cared about his staff."], ["circumvent", "v.", "规避；绕过", "They found a way to ___ the rules."], ["cognitive", "adj.", "认知的", "Sleep improves ___ performance."], ["complacent", "adj.", "自满的", "We cannot afford to be ___ about safety."], ["conducive", "adj.", "有助于…的", "A quiet room is ___ to study."], ["conspicuous", "adj.", "显眼的", "He felt ___ in his bright red coat."], ["corroborate", "v.", "证实", "No one could ___ her story."], ["detrimental", "adj.", "有害的", "Smoking is ___ to your health."], ["dichotomy", "n.", "二分；对立", "There is a false ___ between science and art."], ["discrepancy", "n.", "差异；不一致", "There is a ___ between the two reports."], ["disparity", "n.", "悬殊；差距", "The ___ between rich and poor keeps growing."], ["eloquent", "adj.", "雄辩的；有说服力的", "She gave an ___ speech at the wedding."], ["ephemeral", "adj.", "短暂的", "Fame on social media is often ___."], ["exacerbate", "v.", "加剧；使恶化", "Stress can ___ the symptoms."], ["exemplify", "v.", "是…的典型；例证", "These buildings ___ modern design."], ["expedite", "v.", "加快", "Please ___ the delivery."], ["facilitate", "v.", "促进；使便利", "Good lighting can ___ learning."], ["formidable", "adj.", "令人敬畏的；难对付的", "She is a ___ opponent."], ["frugal", "adj.", "节俭的", "They lead a ___ life."], ["gratuitous", "adj.", "无端的；不必要的", "The film has too much ___ violence."], ["hinder", "v.", "阻碍", "Bad weather may ___ the rescue."], ["holistic", "adj.", "整体的；全面的", "Doctors now take a more ___ approach."], ["imperative", "adj.", "必要的；紧急的", "It is ___ that we act now."], ["impetus", "n.", "推动力", "The prize gave new ___ to the research."], ["incentive", "n.", "激励；刺激", "Tax cuts are an ___ to invest."], ["indispensable", "adj.", "不可或缺的", "Water is ___ to life."], ["inexorable", "adj.", "不可阻挡的", "We watched the ___ rise of house prices."], ["innate", "adj.", "天生的", "She has an ___ talent for music."], ["intricate", "adj.", "错综复杂的", "The carpet has an ___ pattern."], ["juxtaposition", "n.", "并置；并列", "The ___ of old and new buildings is striking."], ["lucrative", "adj.", "赚钱的", "Tourism is a ___ business here."], ["mitigate", "v.", "减轻", "Trees help ___ the effects of heat."], ["mundane", "adj.", "平凡的；乏味的", "She enjoys even the ___ tasks."], ["notorious", "adj.", "臭名昭著的", "This road is ___ for accidents."], ["obsolete", "adj.", "过时的；淘汰的", "Fax machines are now almost ___."], ["omnipresent", "adj.", "无所不在的", "Advertising is ___ in big cities."], ["ostensibly", "adv.", "表面上", "He left, ___ to buy milk."], ["paramount", "adj.", "至关重要的", "Safety is ___."], ["pervasive", "adj.", "普遍的；遍布的", "Social media has a ___ influence on teenagers."], ["pragmatic", "adj.", "务实的", "We need a ___ solution."], ["precarious", "adj.", "不稳定的；危险的", "Many young people are in ___ jobs."], ["proliferation", "n.", "激增；扩散", "The ___ of fake news online is worrying."], ["prudent", "adj.", "谨慎的；精明的", "It would be ___ to save some money."], ["rampant", "adj.", "猖獗的", "Corruption was ___ in the old regime."], ["reciprocate", "v.", "回报；回应", "He smiled at her, but she did not ___."], ["resilient", "adj.", "有韧性的", "Children are often surprisingly ___."], ["spontaneous", "adj.", "自发的", "The crowd broke into ___ applause."], ["stringent", "adj.", "严格的", "There are ___ rules on food safety."], ["superfluous", "adj.", "多余的", "Cut any ___ words from your essay."], ["tangible", "adj.", "切实的；有形的", "We need ___ results, not promises."], ["tenacious", "adj.", "顽强的", "She is ___ in pursuing her goals."], ["transient", "adj.", "转瞬即逝的", "The pain from the injection is only ___."], ["unanimous", "adj.", "一致同意的", "The decision was ___."], ["undermine", "v.", "削弱；破坏", "Lies ___ trust."], ["vicarious", "adj.", "间接感受的", "She took ___ pleasure in her son's success."], ["volatile", "adj.", "易变的；动荡的", "The stock market is ___."], ["wane", "v.", "衰退；减弱", "His interest began to ___."], ["zealous", "adj.", "热心的；狂热的", "He is a ___ supporter of the team."], ["consensus", "n.", "共识", "There is no ___ on the issue."], ["contentious", "adj.", "引起争论的", "Immigration is a ___ topic."], ["diligent", "adj.", "勤奋的", "She is a ___ student."], ["disseminate", "v.", "传播；散布", "We plan to ___ the findings widely."], ["eradicate", "v.", "根除", "The aim is to ___ the disease."], ["erroneous", "adj.", "错误的", "The report was based on ___ data."], ["imminent", "adj.", "即将发生的", "A storm is ___."], ["inadvertently", "adv.", "无意中", "I ___ deleted the file."], ["meticulous", "adj.", "一丝不苟的", "She keeps ___ notes of every experiment."], ["nuance", "n.", "细微差别", "A good translator notices every ___."], ["plausible", "adj.", "貌似合理的", "That is a ___ explanation."], ["rebuttal", "n.", "反驳", "The authors wrote a strong ___ to the reviewers."], ["ubiquitous", "adj.", "普遍存在的", "Smartphones are now ___."], ["paradigm", "n.", "范式；典范", "Deep learning brought a ___ shift in AI."]];   // [word, part of speech, 中文, example with ___]
+  var BY = {}; WORDS.forEach(function (w) { BY[w[0]] = w; });
+  var EMBED = /[?&]embed=1\b/.test(location.search);   // inside Fancy's page: everything counts for him, but no gifting there
+  if (EMBED) document.documentElement.classList.add('embed');
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function when(ms) { var d = new Date(ms); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function getJSON(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : undefined; }).catch(function () { return undefined; }); }
+
+  /* ---------- his progress: food earned and given away (both only grow), best score, the notebook ---------- */
+  var ME = { food: { got: 0, gifted: 0 }, best: 0, words: 0, wrong: {}, days: {} };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) merge(saved); } catch (e) {}
+  function merge(r) {
+    if (!r || typeof r !== 'object') return false;
+    var ch = false, rf = r.food || {};
+    ['got', 'gifted'].forEach(function (k) { if (typeof rf[k] === 'number' && rf[k] > ME.food[k]) { ME.food[k] = rf[k]; ch = true; } });
+    ['best', 'words'].forEach(function (k) { if (typeof r[k] === 'number' && r[k] > ME[k]) { ME[k] = r[k]; ch = true; } });
+    Object.keys(r.days || {}).forEach(function (d) {   // each day's counts only grow
+      var v = r.days[d], e = ME.days[d];
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v) return;
+      if (!e) { e = ME.days[d] = { right: 0, wrong: 0 }; ch = true; }
+      ['right', 'wrong'].forEach(function (k) { if (typeof v[k] === 'number' && v[k] > e[k]) { e[k] = v[k]; ch = true; } });
+    });
+    Object.keys(r.wrong || {}).forEach(function (k) {
+      var v = r.wrong[k];
+      if (v && typeof v.n === 'number' && typeof v.at === 'number' && (!ME.wrong[k] || v.at > ME.wrong[k].at)) { ME.wrong[k] = { n: v.n, at: v.at }; ch = true; }
+    });
+    return ch;
+  }
+  var pushT = null;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (e) {}
+    clearTimeout(pushT); pushT = setTimeout(push, 1200);
+    render();
+  }
+  function push() {
+    return getJSON(ME_URL).then(function (r) {
+      if (r === undefined) return;
+      if (merge(r)) { try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (e) {} render(); }
+      return fetch(ME_URL, { method: 'PUT', body: JSON.stringify(ME), keepalive: true });
+    }).catch(function () {});
+  }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function left() { return Math.max(0, r1(ME.food.got - ME.food.gifted)); }
+  function whole() { return Math.floor(left()); }   // only whole portions can be given
+  function today() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+  function day(k) { var d = today(), e = ME.days[d] || (ME.days[d] = { right: 0, wrong: 0 }); e[k]++; }
+  function render() {
+    $('#mine').textContent = left();
+    $('#mineSub').textContent = EMBED ? '· 林谋乐攒的' + (ME.food.gifted ? '，送过 Fancy ' + ME.food.gifted + ' 份' : '') : ME.food.gifted ? '· 已经送给她 ' + ME.food.gifted + ' 份' : '';
+    [].forEach.call(document.querySelectorAll('.gift button'), function (b) { b.disabled = !whole() || (b.dataset.n && +b.dataset.n > whole()); });
+    hud(); if (typeof lbRender === 'function') lbRender();
+  }
+
+  /* ---------- giving food to Fancy: one new entry under /fancy/gifts per gift ---------- */
+  var note = $('#note'), giving = false;
+  function gift(n) {
+    n = Math.min(n, whole());
+    if (giving || n <= 0) return;
+    giving = true; note.className = 'note'; note.textContent = '正在送…';
+    var msg = $('#msg').value.trim().slice(0, 40);
+    fetch(GIFTS_URL + '.json', { method: 'POST', body: JSON.stringify({ n: n, at: Date.now(), from: '林谋乐', msg: msg }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function () {
+        ME.food.gifted += n; save();
+        $('#msg').value = '';
+        note.className = 'note ok'; note.textContent = '送出去啦 🥣 她下次打开页面就会收到 ' + n + ' 份';
+        loadHist();
+      })
+      .catch(function () { note.className = 'note err'; note.textContent = '没送出去，检查一下网络再试试'; })
+      .then(function () { giving = false; render(); });
+  }
+  document.querySelector('.gift .btns').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    gift(b.hasAttribute('data-all') ? whole() : +b.dataset.n);
+  });
+  function loadHist() {
+    getJSON(GIFTS_URL + '.json').then(function (r) {
+      if (r === undefined) return;
+      var list = Object.keys(r || {}).map(function (k) { return r[k]; }).filter(function (g) { return g && g.n > 0; }).sort(function (a, b) { return b.at - a.at; });
+      var total = list.reduce(function (s, g) { return s + g.n; }, 0);
+      $('#hist').innerHTML = list.length ? list.slice(0, 30).map(function (g) {
+        return '<div>🥣 <b>' + g.n + '</b> 份 · <small>' + when(g.at) + '</small>' + (g.msg ? '<br>「' + esc(g.msg) + '」' : '') + '</div>';
+      }).join('') + '<p class="empty">一共送了 ' + total + ' 份</p>' : '<p class="empty">还没送过</p>';
+    });
+  }
+
+  /* ---------- the spelling game ---------- */
+  var sp = { list: [], i: 0, score: 0, done: [], on: false }, last = [];
+  var voice = null, canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  function speak(w) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      if (!voice) { var vs = speechSynthesis.getVoices(); voice = vs.filter(function (v) { return /^en[-_]GB/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null; }
+      var u = new SpeechSynthesisUtterance(w); u.lang = 'en-GB'; u.rate = 0.85; if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  if (!canSpeak) $('#spSay').hidden = true;
+  function wrongList() {
+    return Object.keys(ME.wrong).filter(function (k) { return BY[k] && ME.wrong[k].n > 0; })
+      .sort(function (a, b) { return ME.wrong[b].n - ME.wrong[a].n || ME.wrong[b].at - ME.wrong[a].at; }).map(function (k) { return BY[k]; });
+  }
+  function mark(word, missed) {
+    var e = ME.wrong[word];
+    if (missed) ME.wrong[word] = { n: (e && e.n || 0) + 1, at: Date.now() };
+    else if (e && e.n > 0) ME.wrong[word] = { n: 0, at: Date.now() };
+    else return;
+    save();
+  }
+  function hud() {
+    var len = sp.len || ROUND;
+    $('#spN').textContent = Math.min(sp.i + 1, len); $('#spLen').textContent = len;
+    $('#spScore').textContent = sp.score; $('#spBest').textContent = ME.best || '-';
+    $('#spBookN').textContent = wrongList().length;
+  }
+  function menu(html) { var o = $('#spOver'); o.innerHTML = html; o.hidden = false; }
+  function cur() { return sp.list[sp.i]; }
+  function reviewBtn() { var n = wrongList().length; return n ? '<button type="button" class="go ghost" data-review>📒 复习错词（' + n + '）</button>' : ''; }
+  function start(review) {
+    var pool = review ? wrongList() : WORDS.filter(function (w) { return last.indexOf(w[0]) < 0; });
+    if (!pool.length) return;
+    sp = { list: shuffled(pool).slice(0, ROUND), i: 0, score: 0, done: [], on: true, review: !!review, food: 0 };
+    sp.len = sp.list.length;
+    if (!review) last = sp.list.map(function (w) { return w[0]; });
+    $('#spOver').hidden = true; $('#bookBox').hidden = true;
+    show();
+  }
+  function show() {
+    var w = cur();
+    sp.tries = 0; sp.busy = false; sp.val = '';
+    $('#spPos').textContent = w[1]; $('#spCn').textContent = w[2];
+    $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + new Array(w[0].length + 1).join('_') + '</b>');
+    var row = $('#spSlots'); row.className = 'sp-slots'; row.style.setProperty('--n', w[0].length);
+    draw(); hud();
+    $('#spCap').textContent = sp.i === 0 && sp.review ? '📒 复习错词：' + sp.len + ' 个' : sp.i === 0 ? w[0].length + ' 个字母' : pick(['Next!', '继续 💪', '这个难一点']);
+  }
+  function draw() {
+    var w = cur()[0], v = sp.val, html = '';
+    for (var j = 0; j < w.length; j++) html += '<span class="sp-slot' + (j < v.length ? ' on' : '') + (j === v.length ? ' cur' : '') + '">' + (v.charAt(j) || '') + '</span>';
+    $('#spSlots').innerHTML = html;
+    $('#spLeft').textContent = v.length < w.length ? '还差 ' + (w.length - v.length) + ' 个字母' : '';
+  }
+  function type(c) {
+    if (!sp.on || sp.busy) return;
+    var w = cur()[0];
+    if (sp.val.length >= w.length) return;
+    sp.val += c; draw();
+    if (sp.val.length === w.length) check();
+  }
+  function del() { if (sp.on && !sp.busy && sp.val) { sp.val = sp.val.slice(0, -1); draw(); } }
+  function shake() { var row = $('#spSlots'); row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad'); }
+  function enter() {
+    if (!sp.on || sp.busy) return;
+    var w = cur()[0];
+    if (sp.val.length < w.length) { $('#spCap').textContent = '还差 ' + (w.length - sp.val.length) + ' 个字母'; shake(); }
+  }
+  $('#spKb').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map(function (r, i) {
+    return '<div class="row">' + r.split('').map(function (c) { return '<button type="button" data-c="' + c + '">' + c + '</button>'; }).join('') +
+      (i === 2 ? '<button type="button" class="del" data-del aria-label="删一个">⌫</button>' : '') + '</div>';
+  }).join('');
+  $('#spKb').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-del')) del(); else type(b.dataset.c); });
+  document.addEventListener('keydown', function (e) {
+    if (!sp.on || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    if (e.key === 'Backspace') { e.preventDefault(); del(); }
+    else if (e.key === 'Enter') { e.preventDefault(); enter(); }
+    else if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); type(e.key.toLowerCase()); }
+  });
+  function reveal() {
+    var w = cur(), row = $('#spSlots');
+    sp.busy = true; sp.done.push({ w: w, ok: false });
+    if (!sp.tries) mark(w[0], true);
+    day('wrong'); save();
+    row.classList.remove('bad'); row.classList.add('reveal');
+    row.innerHTML = w[0].split('').map(function (c) { return '<span class="sp-slot on">' + c + '</span>'; }).join('');
+    $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + w[0] + '</b>');
+    $('#spLeft').textContent = ''; speak(w[0]);
+    $('#spCap').textContent = '📖 答案是 ' + w[0];
+    setTimeout(next, 3000);
+  }
+  function check() {
+    var w = cur(), row = $('#spSlots');
+    if (sp.val === w[0]) {
+      sp.score += 10; sp.busy = true; sp.done.push({ w: w, ok: true, retry: sp.tries > 0 });
+      if (!sp.tries) mark(w[0], false);
+      day(sp.tries ? 'wrong' : 'right');
+      var food = sp.tries ? 0 : 0.3;   // only a first-time right answer earns food (his, even when typed on her page)
+      if (food) { ME.food.got = r1(ME.food.got + food); sp.food = r1(sp.food + food); }
+      ME.words++;
+      save();
+      row.classList.add('ok'); speak(w[0]); hud();
+      $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + w[0] + '</b>');
+      $('#spCap').textContent = '🎉 ' + w[0] + ' +10' + (food ? ' · 狗粮 +0.3 🥣' : '');
+      setTimeout(next, 1500);
+      return;
+    }
+    sp.tries++;
+    if (sp.tries === 1) mark(w[0], true);
+    shake(); sp.busy = true;
+    if (sp.tries >= 2) { setTimeout(reveal, 450); return; }
+    $('#spCap').textContent = '🤔 不太对，再试一次（还有 1 次机会）';
+    setTimeout(function () { sp.busy = false; sp.val = ''; draw(); }, 500);
+  }
+  function next() { sp.i++; if (sp.i < sp.len) show(); else end(); }
+  function rows(list, counts) {
+    return '<div class="list">' + list.map(function (x) {
+      var w = x.w || x, e = ME.wrong[w[0]];
+      return '<button type="button" class="w' + (x.ok ? '' : ' bad') + '" data-w="' + w[0] + '">' + (counts ? '' : x.ok ? '✓ ' : '✗ ') +
+        '<b>' + w[0] + '</b> ' + esc(w[2]) + (counts && e ? ' <small>错 ' + e.n + ' 次</small>' : '') + '<span>🔊</span></button>';
+    }).join('') + '</div>';
+  }
+  function end() {
+    sp.on = false; lbLoad();
+    if (EMBED && window.parent !== window) setTimeout(function () { parent.postMessage({ linDone: 1 }, '*'); }, 1500);   // after the save reaches the cloud
+    var right = sp.done.filter(function (x) { return x.ok; }).length, record = !sp.review && sp.score > ME.best;
+    if (record) ME.best = sp.score;
+    save();
+    menu('<div><p class="big">' + (sp.review ? '复习完啦' : sp.score === sp.len * 10 ? '满分！🏆' : record ? '新纪录 🏆' : '这一组背完啦') + '</p>' +
+      (EMBED ? '<p>拼对 ' + right + ' / ' + sp.len + ' · 林谋乐攒了 ' + sp.food + ' 份狗粮 🥣</p><p>这些是林谋乐的，Fancy 的狗粮不会增加哦</p>'
+        : '<p>拼对 ' + right + ' / ' + sp.len + ' · 攒了 ' + sp.food + ' 份狗粮 🥣</p><p>现在可以送给她 ' + whole() + ' 份（只能送整份）</p>') + rows(sp.done) +
+      '<button type="button" class="go" data-go>再来一组 ↻</button> ' + reviewBtn() + '</div>');
+  }
+  function openBook() {
+    var list = wrongList(), box = $('#bookBox');
+    box.hidden = !box.hidden;
+    if (box.hidden) return;
+    box.innerHTML = list.length ? '<p class="empty">拼错过的 ' + list.length + ' 个词，点一下听发音</p>' + rows(list, true) + '<button type="button" class="go" data-review>复习这些词 ▶</button>'
+      : '<p class="empty">还没有拼错的词 ✨</p>';
+  }
+  $('#spBook').addEventListener('click', openBook);
+  $('#spSkip').addEventListener('click', function () { if (sp.on && !sp.busy) reveal(); });
+  $('#spSay').addEventListener('click', function () { if (sp.on) speak(cur()[0]); });
+  function clicks(e) {
+    if (e.target.closest('[data-go]')) { start(); return; }
+    if (e.target.closest('[data-review]')) { start(true); return; }
+    var w = e.target.closest('[data-w]'); if (w) speak(w.dataset.w);
+  }
+  $('#spOver').addEventListener('click', clicks);
+  $('#bookBox').addEventListener('click', clicks);
+  function ready() {
+    menu('<div><p class="big">' + (EMBED ? '林谋乐的单词' : '开始背单词') + '</p><p>雅思高级词汇，一组 ' + ROUND + ' 个</p><p>' + (EMBED ? '这是林谋乐背单词的，Fancy 背了也不会增加狗粮哦' : '第一次就拼对才攒 0.3 份狗粮') + '</p>' +
+      '<button type="button" class="go" data-go>开始 ▶</button> ' + reviewBtn() + '</div>');
+  }
+  /* ---------- 背单词排行榜: this page's player against the other one ---------- */
+  var LB = { range: 'today', other: {} };
+  function lbDay(off) { var t = new Date(); t.setDate(t.getDate() + off); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+  function lbClean(days) {   // only well-formed days with numbers
+    var out = {};
+    Object.keys(days && typeof days === 'object' ? days : {}).forEach(function (d) {
+      var e = days[d];
+      if (/^\d{4}-\d\d-\d\d$/.test(d) && e && typeof e === 'object') out[d] = { right: Math.max(0, +e.right || 0), wrong: Math.max(0, +e.wrong || 0) };
+    });
+    return out;
+  }
+  function lbSum(days, from) {
+    var r = 0, w = 0;
+    Object.keys(days).forEach(function (d) { if (!from || d >= from) { r += days[d].right; w += days[d].wrong; } });
+    return { r: r, w: w };
+  }
+  function lbCell(e) { return e && (e.right || e.wrong) ? '<b>' + e.right + '</b> 对 · <i>' + e.wrong + '</i> 错' : '<span class="lb-0">—</span>'; }
+  var OTHER_URL = DB + 'state/gacha/spell/days.json';
+  function MINE() { return ME.days; }
+  function lbRender() {
+    var box = $('#lbBody'); if (!box) return;
+    var mine = lbClean(MINE()), other = lbClean(LB.other);
+    var from = LB.range === 'today' ? lbDay(0) : LB.range === 'week' ? lbDay(-6) : '';
+    var ps = [{ n: '林谋乐', s: lbSum(mine, from), me: 1 }, { n: 'Fancy', s: lbSum(other, from) }];
+    ps.sort(function (a, b) { return b.s.r - a.s.r || a.s.w - b.s.w; });
+    var tie = ps[0].s.r === ps[1].s.r && ps[0].s.w === ps[1].s.w;
+    var html = ps.map(function (p, i) {
+      var tot = p.s.r + p.s.w, pct = tot ? Math.round(p.s.r / tot * 100) : 0;
+      return '<div class="lb-row' + (p.me ? ' me' : '') + '"><span class="lb-m">' + (!tot ? '·' : tie ? '🤝' : i ? '🥈' : '🥇') + '</span><span class="lb-n">' + p.n + '</span>' +
+        '<span class="lb-s"><b>' + p.s.r + '</b> 对 · ' + p.s.w + ' 错 · 共 ' + tot + (tot ? ' · 正确率 ' + pct + '%' : '') + '</span></div>';
+    }).join('');
+    var a = ps[0], b = ps[1], when = { today: '今天', week: '这 7 天', all: '到现在' }[LB.range];
+    html += '<p class="lb-say">' + (!a.s.r && !b.s.r ? when + '还没人拼对过，先拼一个抢第一 ✨' : a.s.r === b.s.r ? when + '拼对的一样多，打平啦 🤝' : when + ' ' + a.n + ' 多拼对了 ' + (a.s.r - b.s.r) + ' 个 👑') + '</p>';
+    if (LB.range === 'week') {
+      html += '<table class="lb-t"><tr><th></th><th>林谋乐</th><th>Fancy</th></tr>';
+      for (var k = 0; k < 7; k++) {
+        var d = lbDay(-k);
+        html += '<tr><td>' + (k ? +d.slice(5, 7) + '/' + +d.slice(8) : '今天') + '</td><td>' + lbCell(mine[d]) + '</td><td>' + lbCell(other[d]) + '</td></tr>';
+      }
+      html += '</table>';
+    }
+    box.innerHTML = html;
+  }
+  $('#lbTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-r]'); if (!b) return;
+    LB.range = b.dataset.r;
+    [].forEach.call($('#lbTabs').children, function (x) { x.classList.toggle('on', x === b); });
+    lbRender();
+  });
+  function lbLoad() {
+    getJSON(OTHER_URL).then(function (r) { if (r !== undefined) { LB.other = r || {}; lbRender(); } });
+  }
+
+  render(); ready();
+  if (EMBED && window.parent !== window) {   // tell Fancy's page how tall this is, so the frame fits
+    var postH = function () { parent.postMessage({ linH: Math.ceil($('.wrap').getBoundingClientRect().height) + 16 }, '*'); };
+    if ('ResizeObserver' in window) new ResizeObserver(postH).observe($('.wrap'));
+    postH(); setTimeout(postH, 600);
+  }
+  lbLoad();
+  getJSON(ME_URL).then(function (r) { if (r && merge(r)) { try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (e) {} render(); if (!sp.on) ready(); } });
+  if (!EMBED) loadHist();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { clearTimeout(pushT); push(); } else lbLoad(); });
+})();
+</script>
+</body>
+</html>
