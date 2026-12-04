@@ -886,6 +886,46 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
 @keyframes px-shake { 50% { transform: translateX(1px); } }
 @media (max-width: 760px) { .aki { width: 48px; } .yard.is3d .aki { width: 50px; } }
 
+/* 吉祥背单词 */
+.sp { max-width: 440px; margin: 0 auto; }
+.sp-wrap { position: relative; min-height: 380px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 14px 18px; box-shadow: var(--shadow); text-align: center; }
+.sp-wrap .m3-over { border-radius: 22px; }
+.sp-pos { color: var(--muted); font-size: 13px; letter-spacing: .04em; min-height: 18px; }
+.sp-cn { font-size: 24px; font-weight: 600; margin: 2px 0 6px; min-height: 32px; }
+.sp-ex { margin: 0 auto 14px; max-width: 360px; color: var(--muted); font-size: 15px; line-height: 1.6; font-style: italic; min-height: 24px; }
+.sp-ex b { font-style: normal; color: var(--ink); letter-spacing: .1em; }
+.sp-say { display: inline-block; margin: 0 0 16px; border: 0; border-radius: 999px; padding: 6px 14px; background: var(--chip); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.sp-slots { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 30px)); justify-content: center; gap: 4px; min-height: 42px; }
+.sp-slot { height: 42px; border-bottom: 3px solid #d2d2d7; display: grid; place-items: end center; padding-bottom: 4px; font-size: 22px; font-weight: 600; color: var(--ink); }
+.sp-slot.on { border-color: var(--ink); }
+.sp-slot.cur { border-color: var(--pink); animation: spBlink 1s steps(1) infinite; }
+@keyframes spBlink { 50% { border-color: #f4b4c6; } }
+.sp-slots.ok .sp-slot { border-color: #2f9e6b; color: #2f9e6b; }
+.sp-slots.bad { animation: nope .4s; }
+.sp-slots.reveal .sp-slot { border-color: var(--pink); color: var(--pink); }
+/* our own keyboard: the phone's would suggest the whole word */
+.sp-kb { display: grid; gap: 6px; margin-top: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.sp-kb .row { display: flex; justify-content: center; gap: 4px; }
+.sp-kb button { flex: 0 1 34px; min-width: 0; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 2px 0 #e3e3e8; font: inherit; font-size: 18px; font-weight: 500; cursor: pointer; }
+.sp-kb button:active { transform: translateY(1px); box-shadow: none; background: var(--chip); }
+.sp-kb button.del { flex-basis: 52px; font-size: 16px; background: var(--chip); }
+.sp-left { color: var(--muted); font-size: 13px; margin: 8px 0 0; min-height: 20px; }
+.sp-ctl { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.sp-ctl button { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.sp-list { display: grid; gap: 4px; max-height: 176px; overflow: auto; margin: 10px 0 4px; text-align: left; }
+.sp-w { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 5px 10px; background: #e3f6ec; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.sp-w.bad { background: #fff0f3; }
+.sp-w small { color: var(--muted); font-size: 12px; }
+.sp-under { text-align: center; margin: 4px 0 2px; }
+.sp-book { border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.sp-book b { font-variant-numeric: tabular-nums; }
+.m3-over .spin-btn.ghost, .card-w .spin-btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.card-w .sp-list { max-height: 46vh; }
+.card-w .sp-empty { color: var(--muted); margin: 18px 0; }
+.sp-w b { font-weight: 600; }
+.sp-w span { margin-left: auto; }
+@media (max-width: 380px) { .sp-slots { gap: 3px; } .sp-slot { font-size: 19px; } .sp-cn { font-size: 21px; } .sp-kb .row { gap: 3px; } .sp-kb button { height: 42px; font-size: 17px; } }
+
 /* yard trees and the storm note */
 .yard-trees { position: absolute; right: 3%; bottom: 40px; z-index: 1; height: auto; image-rendering: crisp-edges; image-rendering: pixelated; cursor: pointer; }
 .yard.night .yard-trees { filter: brightness(.62) saturate(.8); }
@@ -1267,13 +1307,35 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   </div>
 </section>
 
+<section class="block" id="spell">
+  <h2>吉祥背单词 🔤</h2>
+  <p class="sub">雅思中高级词汇 · 看中文和例句，把英语单词拼出来</p>
+  <div class="sp">
+    <div class="mm-hud"><span>第 <b id="spN">1</b> / <span id="spLen">10</span> 个</span><span>得分 <b id="spScore">0</b></span><span>最高 <b id="spBest">-</b></span></div>
+    <div class="sp-wrap">
+      <div class="sp-pos" id="spPos"></div>
+      <div class="sp-cn" id="spCn"></div>
+      <p class="sp-ex" id="spEx"></p>
+      <button type="button" class="sp-say" id="spSay">🔊 听发音</button>
+      <div class="sp-slots" id="spSlots"></div>
+      <p class="sp-left" id="spLeft"></p>
+      <div class="sp-kb" id="spKb"></div>
+      <div class="sp-ctl"><button type="button" id="spSkip">不会 ⏭</button></div>
+      <div class="m3-over" id="spOver"></div>
+    </div>
+    <p class="mm-cap" id="spCap"></p>
+    <div class="sp-under"><button type="button" class="sp-book" id="spBook">📒 错词本 · <b id="spBookN">0</b> 个</button></div>
+    <p class="hint">拼错过的词会记进错词本，可以单独复习，第一次就拼对就会从本子上划掉<br>用下面的字母键盘拼，拼满会自动检查（电脑上也可以直接打字）· 每个词 10 分，错两次会告诉你答案<br>每天第一次拿到 70 分送 1 个爱心币</p>
+  </div>
+</section>
+
 <section class="block" id="closet">
   <h2>吉祥的衣柜 👗</h2>
   <p class="sub">每天陪吉祥玩可以涨亲密度，升级解锁新衣服</p>
   <div class="lv-card">
     <div class="lv-top"><b id="lvN">Lv.1</b><span id="lvText"></span></div>
     <div class="bar lv-bar"><i id="lvBar"></i></div>
-    <p class="lv-tip">喂食 +3 · 捡球回来 +2 · 抱抱 +2 · 摸摸 10 下 +1 · 消消乐过关 +3 · 翻牌配对 +3 · 接零食 +3 · 每天来看看 +5<br><span id="lvToday"></span></p>
+    <p class="lv-tip">喂食 +3 · 捡球回来 +2 · 抱抱 +2 · 摸摸 10 下 +1 · 消消乐过关 +3 · 翻牌配对 +3 · 接零食 +3 · 背单词 +3 · 每天来看看 +5<br><span id="lvToday"></span></p>
   </div>
   <div class="closet" id="closetGrid"></div>
 </section>
@@ -1294,7 +1356,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       <p class="cap-hint" id="capHint"></p>
       <button type="button" class="spin-btn" id="spinBtn">扭一下（10 💗）</button>
       <p class="coins">💗 爱心币 × <b id="coins">0</b></p>
-      <p class="earn-tip">陪吉祥玩可以赚爱心币：喂食、捡球回来、抱抱各 +1，摸摸 30 下 +1<br>陪玩每天最多赚 2 个 · 消消乐打通新关卡每天 1 个 · 翻牌配对每天 1 个 · 接零食 500 分每天 1 个 · 每天来看看送 1 个</p>
+      <p class="earn-tip">陪吉祥玩可以赚爱心币：喂食、捡球回来、抱抱各 +1，摸摸 30 下 +1<br>陪玩每天最多赚 2 个 · 消消乐打通新关卡每天 1 个 · 翻牌配对每天 1 个 · 接零食 500 分每天 1 个 · 背单词 70 分每天 1 个 · 每天来看看送 1 个</p>
     </div>
     <div class="book">
       <h3>悄悄话收集册</h3>
@@ -2582,7 +2644,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
 
   /* ---------- 亲密度 (intimacy level), wardrobe and diary ---------- */
   var LV = [0, 30, 80, 150, 250, 380, 540, 740, 1000, 1300], XP_CAP = 25;
-  var XP_FOR = { fed: 3, ball: 2, hug: 2, visit: 5, m3: 3, memo: 3, advent: 2, catch: 3 };
+  var XP_FOR = { fed: 3, ball: 2, hug: 2, visit: 5, m3: 3, memo: 3, advent: 2, catch: 3, spell: 3 };
   var OUTFITS = [
     { id: 'scarf', slot: 'neck', lv: 2, name: '红色小围巾', icon: '🧣' },
     { id: 'bow', slot: 'head', lv: 3, name: '粉色蝴蝶结', icon: '🎀' },
@@ -2686,6 +2748,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     if (e.m3) parts.push('陪我玩消消乐过了 ' + e.m3 + ' 关');
     if (e.memo) parts.push('翻了 ' + e.memo + ' 局我们的照片牌');
     if (e.catch) parts.push('接零食吃得饱饱的，玩了 ' + e.catch + ' 局');
+    if (e.spell) parts.push('背了 ' + e.spell + ' 组雅思单词');
     if (e.advent) parts.push('抽了 ' + e.advent + ' 次圣诞抽奖 🎁');
     var s = parts.length ? '今天她' + parts.join('，') + '。' : '今天她来看我啦，虽然没怎么陪我玩，我还是很开心。';
     if (e.hit) s += e.hit === 1 ? '还敲了我一下，哼。' : '还敲了我 ' + e.hit + ' 下，哼！不过我原谅她了。';
@@ -3035,7 +3098,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   function snapshot() {
     return {
       pet: { hunger: stats.hunger, hungerAt: stats.hungerAt, mood: stats.mood, fed: stats.fed, pet: stats.pet, hit: stats.hit, akiHunger: stats.akiHunger, akiFed: stats.akiFed },
-      gacha: { earned: gs.earned, spent: gs.spent, got: gs.got.slice().sort(function (a, b) { return a - b; }), lastDay: gs.lastDay, playDay: gs.playDay || '', playEarned: gs.playEarned || 0, voucher: gs.voucher || null, match: { lv: MS.lv, day: MS.day, earned: MS.earned }, memo: { best: MM.best, day: MM.day, earned: MM.earned }, catch: { best: CS.best, day: CS.day, earned: CS.earned }, advent: { e: ADV.e, y: ADV.y, open: ADV.open } },
+      gacha: { earned: gs.earned, spent: gs.spent, got: gs.got.slice().sort(function (a, b) { return a - b; }), lastDay: gs.lastDay, playDay: gs.playDay || '', playEarned: gs.playEarned || 0, voucher: gs.voucher || null, match: { lv: MS.lv, day: MS.day, earned: MS.earned }, memo: { best: MM.best, day: MM.day, earned: MM.earned }, catch: { best: CS.best, day: CS.day, earned: CS.earned }, spell: { best: SP.best, day: SP.day, earned: SP.earned, words: SP.words, wrong: SP.wrong }, advent: { e: ADV.e, y: ADV.y, open: ADV.open } },
       life: { xp: L.xp, xpDay: L.xpDay || '', xpToday: L.xpToday || 0, diary: L.diary, wear: L.wear, wearAt: L.wearAt },
       updatedAt: gs.updatedAt
     };
@@ -3083,6 +3146,17 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       if (rc.day > CS.day) { CS.day = rc.day; CS.earned = rc.earned; changed = true; }
       else if (rc.day === CS.day && rc.earned > CS.earned) { CS.earned = rc.earned; changed = true; }
     }
+    var rs = rg.spell || {};
+    if (typeof rs.best === 'number' && rs.best > SP.best) { SP.best = rs.best; changed = true; }
+    if (typeof rs.words === 'number' && rs.words > SP.words) { SP.words = rs.words; changed = true; }
+    Object.keys(rs.wrong || {}).forEach(function (k) {
+      var v = rs.wrong[k];
+      if (v && typeof v.n === 'number' && typeof v.at === 'number' && (!SP.wrong[k] || v.at > SP.wrong[k].at)) { SP.wrong[k] = { n: v.n, at: v.at }; changed = true; }
+    });
+    if (typeof rs.day === 'string' && typeof rs.earned === 'number') {
+      if (rs.day > SP.day) { SP.day = rs.day; SP.earned = rs.earned; changed = true; }
+      else if (rs.day === SP.day && rs.earned > SP.earned) { SP.earned = rs.earned; changed = true; }
+    }
     var ra = rg.advent || {};
     if (ra.e === ADV_E && typeof ra.y === 'number' && Array.isArray(ra.open)) {
       var nums = ra.open.filter(function (n) { return typeof n === 'number' && n >= 1 && n <= 25; });
@@ -3114,7 +3188,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     decayHunger(); clampStats();
     try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {}
     writeLocal(); renderStats(); renderCoins(); renderBook();
-    renderLevel(); renderWear(); renderCloset(); renderDiary();
+    renderLevel(); renderWear(); renderCloset(); renderDiary(); spHud();
   }
   // resolves to the parsed JSON (null when empty), or undefined when the request failed
   function getJSON(url) {
@@ -3692,6 +3766,210 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   ct.x = ctField.clientWidth / 2 || 160; ctDress(); ctPlace(); ctHud();
   ctMenu('<div><p class="m3-big">吉祥接零食</p><p>按住吉祥左右拖，帮它接住好吃的</p><p>碰到 🧅🍫 会丢一颗心，三颗心丢完就结束</p>' +
     '<button type="button" class="spin-btn" data-go>开始 ▶</button></div>');
+
+  /* ---------- 吉祥背单词: IELTS words, typed in from the Chinese meaning and an example sentence ---------- */
+  var SP_WORDS = [["accommodate", "v.", "容纳；提供住宿", "The hotel can ___ up to 500 guests."], ["ambiguous", "adj.", "模棱两可的", "His answer was deliberately ___."], ["bureaucracy", "n.", "官僚体制", "Small firms often complain about government ___."], ["conscientious", "adj.", "认真负责的", "She is a ___ worker who never misses a deadline."], ["controversial", "adj.", "有争议的", "The new tax is highly ___."], ["deteriorate", "v.", "恶化", "Air quality continues to ___ in big cities."], ["elaborate", "v.", "详细说明", "Could you ___ on that point?"], ["entrepreneur", "n.", "企业家", "The young ___ started her company at 22."], ["exaggerate", "v.", "夸大", "Don't ___. It wasn't that bad."], ["feasible", "adj.", "可行的", "Is the plan financially ___?"], ["fluctuate", "v.", "波动", "Prices ___ with the seasons."], ["hypothesis", "n.", "假设", "The new data support the ___."], ["inevitable", "adj.", "不可避免的", "Some change is ___."], ["infrastructure", "n.", "基础设施", "The country needs to invest in its ___."], ["irrelevant", "adj.", "无关的", "Your age is ___ to this job."], ["legislation", "n.", "法律；立法", "New ___ will ban single-use plastics."], ["maintenance", "n.", "维护；保养", "The building needs regular ___."], ["necessary", "adj.", "必要的", "It is not ___ to book in advance."], ["occurrence", "n.", "发生的事", "Flooding is a common ___ here."], ["perceive", "v.", "察觉；认为", "Many people ___ the city as unsafe."], ["phenomenon", "n.", "现象", "Climate change is a global ___."], ["prejudice", "n.", "偏见", "We must fight racial ___."], ["privilege", "n.", "荣幸；特权", "It is a ___ to work with you."], ["questionnaire", "n.", "问卷", "Please fill in the ___."], ["recommend", "v.", "推荐", "I'd ___ the fish here."], ["rhythm", "n.", "节奏", "She has a great sense of ___."], ["sophisticated", "adj.", "复杂精密的；老练的", "The bank uses a ___ security system."], ["substantial", "adj.", "大量的；重大的", "There was a ___ increase in sales."], ["sustainable", "adj.", "可持续的", "We need more ___ ways to travel."], ["temperature", "n.", "温度", "The ___ dropped below zero last night."], ["vulnerable", "adj.", "脆弱的；易受伤害的", "Older people are more ___ to the flu."], ["withdraw", "v.", "取（钱）；撤回", "I need to ___ some cash."], ["acknowledge", "v.", "承认", "He refused to ___ his mistake."], ["beneficial", "adj.", "有益的", "Regular exercise is ___ to health."], ["commitment", "n.", "承诺；投入", "Marriage is a long-term ___."], ["consequence", "n.", "后果", "Every decision has a ___."], ["contemporary", "adj.", "当代的", "The gallery shows ___ art."], ["curriculum", "n.", "课程", "The school ___ now includes coding."], ["deficiency", "n.", "缺乏；不足", "A vitamin D ___ is common in Ireland."], ["disappear", "v.", "消失", "The sun began to ___ behind the clouds."], ["embarrass", "v.", "使尴尬", "I didn't mean to ___ you."], ["emphasis", "n.", "强调；重点", "The course puts its ___ on speaking."], ["equipment", "n.", "设备", "The gym has modern ___."], ["government", "n.", "政府", "The ___ announced a new policy."], ["guarantee", "n.", "保证", "There is no ___ of success."], ["immediately", "adv.", "立刻", "Please call me ___."], ["independent", "adj.", "独立的", "She became financially ___ at 20."], ["knowledge", "n.", "知识", "___ is power."], ["miscellaneous", "adj.", "各种各样的；杂项的", "The form has a box for ___ expenses."], ["opportunity", "n.", "机会", "This job is a great ___."], ["parliament", "n.", "议会", "The bill was passed by ___."], ["persuade", "v.", "说服", "I tried to ___ him to stay."], ["pronunciation", "n.", "发音", "Her English ___ is excellent."], ["psychology", "n.", "心理学", "She studied ___ at university."], ["receive", "v.", "收到", "Did you ___ my email?"], ["restaurant", "n.", "餐厅", "We booked a table at a seafood ___."], ["separate", "adj.", "分开的", "Keep raw meat ___ from vegetables."], ["strategy", "n.", "策略", "The company needs a new marketing ___."], ["unprecedented", "adj.", "前所未有的", "The country faced an ___ challenge."], ["accessible", "adj.", "便于使用的；可进入的", "The museum is ___ to wheelchair users."], ["compromise", "n.", "妥协；折中", "After hours of talks, we reached a ___."], ["discrimination", "n.", "歧视", "The law protects workers against ___."], ["enthusiasm", "n.", "热情", "She spoke about her work with great ___."], ["inequality", "n.", "不平等", "Income ___ has grown in many countries."], ["manufacture", "v.", "制造", "Japan used to ___ most of the world's TVs."], ["negotiate", "v.", "谈判；协商", "We need to ___ a better price."], ["obesity", "n.", "肥胖", "Childhood ___ is rising."], ["pollution", "n.", "污染", "Air ___ is a serious problem in big cities."], ["renewable", "adj.", "可再生的", "Wind and solar are ___ energy sources."], ["anniversary", "n.", "周年纪念", "Happy wedding ___!"], ["conscious", "adj.", "意识到的", "She was ___ of being watched."], ["particularly", "adv.", "尤其；特别", "I ___ like this song."], ["exhausted", "adj.", "精疲力尽的", "I was ___ after the long flight."], ["colleague", "n.", "同事", "A ___ helped me finish the report."], ["definitely", "adv.", "一定；肯定", "I'll ___ be there."], ["schedule", "n.", "日程安排", "I have a busy ___ this week."], ["achievement", "n.", "成就", "Finishing the marathon was a real ___."], ["apparent", "adj.", "明显的", "It soon became ___ that she was right."], ["committee", "n.", "委员会", "The ___ meets every Monday."], ["accompany", "v.", "陪同", "I will ___ you to the station."]];   // [word, part of speech, 中文, example with ___]
+  var SP_ROUND = 10, SP_GOAL = 70, SP_CAP = 1;   // words a round; points for the coin; coins a day
+  gs.spell = gs.spell || {};
+  var SP = gs.spell;
+  SP.best = typeof SP.best === 'number' ? SP.best : 0; SP.day = SP.day || ''; SP.earned = SP.earned || 0; SP.words = SP.words || 0;
+  SP.wrong = SP.wrong && typeof SP.wrong === 'object' ? SP.wrong : {};   // word -> { n: times misspelled (0 = crossed off), at }
+  var SP_BY = {};
+  SP_WORDS.forEach(function (w) { SP_BY[w[0]] = w; });
+  function spWrong() {   // the notebook, most-missed first
+    return Object.keys(SP.wrong).filter(function (k) { return SP_BY[k] && SP.wrong[k].n > 0; })
+      .sort(function (a, b) { return SP.wrong[b].n - SP.wrong[a].n || SP.wrong[b].at - SP.wrong[a].at; })
+      .map(function (k) { return SP_BY[k]; });
+  }
+  function spMark(word, missed) {
+    var e = SP.wrong[word];
+    if (missed) SP.wrong[word] = { n: (e && e.n || 0) + 1, at: Date.now() };
+    else if (e && e.n > 0) SP.wrong[word] = { n: 0, at: Date.now() };
+    else return;
+    $('#spBookN').textContent = spWrong().length;
+  }
+  var sp = { list: [], i: 0, score: 0, done: [], on: false }, spLast = [];
+  var spVoice = null, canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  function spSpeak(w) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      if (!spVoice) {
+        var vs = speechSynthesis.getVoices();
+        spVoice = vs.filter(function (v) { return /^en[-_]GB/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
+      }
+      var u = new SpeechSynthesisUtterance(w); u.lang = 'en-GB'; u.rate = 0.85;
+      if (spVoice) u.voice = spVoice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  if (!canSpeak) $('#spSay').hidden = true;
+  function spHud() {
+    var len = sp.len || SP_ROUND;
+    $('#spN').textContent = Math.min(sp.i + 1, len); $('#spLen').textContent = len;
+    $('#spBookN').textContent = spWrong().length;
+    $('#spScore').textContent = sp.score;
+    $('#spBest').textContent = SP.best || '-';
+  }
+  function spMenu(html) { var o = $('#spOver'); o.innerHTML = html; o.hidden = false; }
+  function spCur() { return sp.list[sp.i]; }
+  function spStart(review) {
+    var pool = review ? spWrong() : SP_WORDS.filter(function (w) { return spLast.indexOf(w[0]) < 0; });   // no word twice in a row of rounds
+    if (!pool.length) return;
+    sp = { list: shuffled(pool).slice(0, SP_ROUND), i: 0, score: 0, done: [], on: true, review: !!review };
+    sp.len = sp.list.length;
+    if (!review) spLast = sp.list.map(function (w) { return w[0]; });
+    $('#spOver').hidden = true;
+    spShow();
+  }
+  function spShow() {
+    var w = spCur();
+    sp.tries = 0; sp.busy = false;
+    sp.val = '';
+    $('#spPos').textContent = w[1]; $('#spCn').textContent = w[2];
+    $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + new Array(w[0].length + 1).join('_') + '</b>');
+    var row = $('#spSlots'); row.className = 'sp-slots'; row.style.setProperty('--n', w[0].length);
+    spDraw(); spHud();
+    $('#spCap').textContent = sp.i === 0 && sp.review ? '📒 复习错词：' + sp.len + ' 个，这次拼对就划掉' : sp.i === 0 ? '🐶 用下面的键盘拼，' + w[0].length + ' 个字母' : '🐶 ' + pick(['下一个！', '加油加油 💪', '这个你肯定会', '慢慢来，不着急']);
+  }
+  function spDraw() {
+    var w = spCur()[0], v = sp.val, html = '';
+    for (var j = 0; j < w.length; j++) html += '<span class="sp-slot' + (j < v.length ? ' on' : '') + (j === v.length ? ' cur' : '') + '">' + (v.charAt(j) || '') + '</span>';
+    $('#spSlots').innerHTML = html;
+    $('#spLeft').textContent = v.length < w.length ? '还差 ' + (w.length - v.length) + ' 个字母' : '';
+  }
+  function spType(c) {
+    if (!sp.on || sp.busy) return;
+    var w = spCur()[0];
+    if (sp.val.length >= w.length) return;
+    sp.val += c; spDraw();
+    if (sp.val.length === w.length) spCheck();
+  }
+  function spDel() { if (sp.on && !sp.busy && sp.val) { sp.val = sp.val.slice(0, -1); spDraw(); } }
+  function spEnter() {
+    if (!sp.on || sp.busy) return;
+    var w = spCur()[0], row = $('#spSlots');
+    if (sp.val.length < w.length) { $('#spCap').textContent = '✏️ 还差 ' + (w.length - sp.val.length) + ' 个字母哦'; row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad'); }
+  }
+  $('#spKb').innerHTML = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map(function (r, i) {
+    return '<div class="row">' + r.split('').map(function (c) { return '<button type="button" data-c="' + c + '">' + c + '</button>'; }).join('') +
+      (i === 2 ? '<button type="button" class="del" data-del aria-label="删一个">⌫</button>' : '') + '</div>';
+  }).join('');
+  $('#spKb').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-del')) spDel(); else spType(b.dataset.c);
+  });
+  // a real keyboard works too, while the game is on screen
+  document.addEventListener('keydown', function (e) {
+    if (!sp.on || e.ctrlKey || e.metaKey || e.altKey || !modal.hidden) return;
+    if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+    var r = $('#spell').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (e.key === 'Backspace') { e.preventDefault(); spDel(); }
+    else if (e.key === 'Enter') { e.preventDefault(); spEnter(); }
+    else if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); spType(e.key.toLowerCase()); }
+  });
+  function spReveal() {   // show the answer, then the next word
+    var w = spCur(), row = $('#spSlots');
+    sp.busy = true; sp.done.push({ w: w, ok: false });
+    if (!sp.tries) spMark(w[0], true);   // "不会" counts as a miss too
+    row.classList.remove('bad'); row.classList.add('reveal');
+    row.innerHTML = w[0].split('').map(function (c) { return '<span class="sp-slot on">' + c + '</span>'; }).join('');
+    $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + w[0] + '</b>');
+    $('#spLeft').textContent = '';
+    spSpeak(w[0]);
+    $('#spCap').textContent = '📖 答案是 ' + w[0] + '，记住它哦';
+    setTimeout(spNext, 3000);
+  }
+  function spCheck() {
+    var w = spCur(), row = $('#spSlots');
+    if (sp.val === w[0]) {
+      sp.score += 10; sp.busy = true; sp.done.push({ w: w, ok: true, retry: sp.tries > 0 });
+      if (!sp.tries) spMark(w[0], false);
+      row.classList.add('ok'); spSpeak(w[0]); spHud();
+      $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + w[0] + '</b>');
+      $('#spCap').textContent = '🎉 ' + w[0] + ' +10';
+      if (Math.random() < 0.35) say(pick(['好厉害！', 'Brilliant! 🐾', '对啦对啦 ✨', '雅思必过 💗']), 1500);
+      setTimeout(spNext, 1600);
+      return;
+    }
+    sp.tries++;
+    if (sp.tries === 1) spMark(w[0], true);
+    row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad');
+    sp.busy = true;
+    if (sp.tries >= 2) { setTimeout(spReveal, 450); return; }
+    $('#spCap').textContent = '🤔 不太对，再试一次（还有 1 次机会）';
+    setTimeout(function () { sp.busy = false; sp.val = ''; spDraw(); }, 500);
+  }
+  function spNext() { sp.i++; if (sp.i < sp.len) spShow(); else spEnd(); }
+  function spReviewBtn() {
+    var n = spWrong().length;
+    return n ? '<button type="button" class="spin-btn ghost" data-review>📒 复习错词（' + n + '）</button>' : '';
+  }
+  function spRows(list, counts) {
+    return '<div class="sp-list">' + list.map(function (x) {
+      var w = x.w || x, ok = x.ok, e = SP.wrong[w[0]];
+      return '<button type="button" class="sp-w' + (ok ? '' : ' bad') + '" data-w="' + w[0] + '">' + (counts ? '' : ok ? '✓ ' : '✗ ') +
+        '<b>' + w[0] + '</b> ' + esc(w[2]) + (counts && e ? ' <small>错 ' + e.n + ' 次</small>' : '') + '<span>🔊</span></button>';
+    }).join('') + '</div>';
+  }
+  function spEnd() {
+    sp.on = false;
+    var d = todayStr(), got = 0, record = false;
+    var right = sp.done.filter(function (x) { return x.ok; }).length;
+    SP.words += right;
+    if (!sp.review) {   // review rounds are practice: no record, no coin
+      record = sp.score > SP.best;
+      if (record) SP.best = sp.score;
+      if (SP.day !== d) { SP.day = d; SP.earned = 0; }
+      if (sp.score >= SP_GOAL && SP.earned < SP_CAP) { SP.earned++; gs.earned++; got = 1; renderCoins(true); }
+    }
+    track('spell'); spHud();
+    var left = spWrong().length, head, line;
+    if (sp.review) {
+      head = right === sp.len ? '全部拼对啦 🎉' : '复习完啦';
+      line = '划掉了 ' + sp.done.filter(function (x) { return x.ok && !x.retry; }).length + ' 个 · 错词本还剩 ' + left + ' 个';
+    } else {
+      head = sp.score === sp.len * 10 ? '满分！🏆' : record ? '新纪录 🏆' : '这一组背完啦';
+      line = got ? '爱心币 +1 💗' : SP.earned >= SP_CAP ? '今天背单词的爱心币已经领过啦' : '拿到 ' + SP_GOAL + ' 分就送 1 个爱心币哦';
+    }
+    spMenu('<div><p class="m3-big">' + head + '</p><p>' + (sp.review ? '' : '得了 ' + sp.score + ' 分 · ') + '拼对 ' + right + ' / ' + sp.len + '</p>' +
+      '<p>' + line + '</p>' + spRows(sp.done) +
+      '<button type="button" class="spin-btn" data-go>再来一组 ↻</button> ' + spReviewBtn() + '</div>');
+    if (record || got || (sp.review && right === sp.len)) fireworks(1800);
+    say(sp.score >= sp.len * 7 ? pick(['英语好棒！👏', '汪！雅思单词都难不倒你 ✨', '吉祥也跟着学了好几个词 🐾']) : pick(['没关系，多练几次就会啦 💪', '吉祥陪你再背一组 🐶']), 2400);
+  }
+  function spOpenBook() {
+    var list = spWrong();
+    modal.hidden = false;
+    modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#ffb3c6,#ff7a9c)">📒 错词本</span>' +
+      (list.length ? '<p class="no">拼错过的 ' + list.length + ' 个词，点一下听发音</p>' + spRows(list, true) +
+        '<button type="button" class="spin-btn" data-review>复习这些词 ▶</button>'
+        : '<p class="sp-empty">还没有拼错的词 ✨<br>拼错或者点了「不会」的词会记在这里</p>') +
+      '<button type="button" class="later" data-close>关上</button></div>';
+  }
+  $('#spBook').addEventListener('click', spOpenBook);
+  modal.addEventListener('click', function (e) {
+    if (!modal.querySelector('.sp-list, .sp-empty') || !e.target.closest) return;
+    var w = e.target.closest('[data-w]');
+    if (w) { spSpeak(w.dataset.w); return; }
+    if (e.target.closest('[data-close]')) { closeModal(); return; }
+    if (e.target.closest('[data-review]')) {
+      closeModal(); spStart(true);
+      var r = $('#spell').getBoundingClientRect();
+      if (r.top < 0 || r.top > innerHeight * 0.6) $('#spell').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  $('#spSkip').addEventListener('click', function () { if (sp.on && !sp.busy) spReveal(); });
+  $('#spSay').addEventListener('click', function () { if (sp.on) spSpeak(spCur()[0]); });
+  $('#spOver').addEventListener('click', function (e) {
+    if (e.target.closest('[data-go]')) { spStart(); return; }
+    if (e.target.closest('[data-review]')) { spStart(true); return; }
+    var w = e.target.closest('[data-w]'); if (w) spSpeak(w.dataset.w);
+  });
+  spHud();
+  spMenu('<div><p class="m3-big">吉祥背单词</p><p>雅思中高级词汇，一组 ' + SP_ROUND + ' 个</p><p>看中文和例句，自己把单词拼出来</p>' +
+    '<button type="button" class="spin-btn" data-go>开始 ▶</button> ' + spReviewBtn() + '</div>');
 
   /* ---------- letter typewriter ---------- */
   var letter = $('#letter'), ps = [].slice.call(letter.querySelectorAll('p'));
