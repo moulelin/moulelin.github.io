@@ -62,13 +62,14 @@ jobs:
                   "catch": {"best": max((ng.get("catch") or {}).get("best", 0), (og.get("catch") or {}).get("best", 0))},
                   # dog food: portions earned by spelling and used by feeding; both totals only grow
                   "food": {k: max((ng.get("food") or {}).get(k, 0), (og.get("food") or {}).get(k, 0)) for k in ("got", "used")},
+                  "rulesV": max(ng.get("rulesV", 0), og.get("rulesV", 0)),
                   # 背单词: best score and words spelled, from either side
                   "spell": {**{k: max((ng.get("spell") or {}).get(k, 0), (og.get("spell") or {}).get(k, 0)) for k in ("best", "words")},
                             # the misspelled-words notebook: per word, whichever side changed it last
                             "wrong": (lambda a, b: {k: max((x for x in (a.get(k), b.get(k)) if x), key=lambda x: x.get("at", 0)) for k in set(a) | set(b)})(
                                 (ng.get("spell") or {}).get("wrong") or {}, (og.get("spell") or {}).get("wrong") or {}),
                             # leaderboard: right and wrong per day, the larger of each
-                            "days": (lambda a, b: {d: {k: max((a.get(d) or {}).get(k, 0), (b.get(d) or {}).get(k, 0)) for k in ("right", "wrong")} for d in set(a) | set(b)})(
+                            "days": (lambda a, b: {d: {k: max((a.get(d) or {}).get(k, 0), (b.get(d) or {}).get(k, 0)) for k in ("right", "wrong", "coin")} for d in set(a) | set(b)})(
                                 (ng.get("spell") or {}).get("days") or {}, (og.get("spell") or {}).get("days") or {})},
                   # advent doors opened this December, from either side; a newer year wins
                   # (only epoch 2 counts; epoch 1 was opened by a preview in November)

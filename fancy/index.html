@@ -918,7 +918,10 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
 .sp-w small { color: var(--muted); font-size: 12px; }
 .sp-under { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
 .sp-food, .food-n { font-size: 14px; color: var(--ink); }
-.sp-food b, .food-n b { font-variant-numeric: tabular-nums; }
+.sp-food b, .food-n b, .sp-day b { font-variant-numeric: tabular-nums; }
+.sp-day { font-size: 14px; color: var(--ink); }
+.sp-day.done { color: #2f9e6b; }
+.sp-day.done::after { content: ' ✓'; }
 .food-n.empty b, .sp-food.empty b { color: var(--pink); }
 .food-n.bump b, .sp-food.bump b { display: inline-block; animation: bump .5s; }
 .sp-book { border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
@@ -934,6 +937,11 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
 .lin-note { max-width: 440px; margin: 0 auto 14px; padding: 9px 14px; border: 1px dashed #f4b4c6; border-radius: 14px; background: #fff7f9; text-align: center; font-size: 15px; line-height: 1.6; }
 .lin-note small { color: var(--muted); font-size: 13px; }
 #linFrame { display: block; width: 100%; max-width: 444px; height: 640px; margin: 0 auto; border: 0; background: transparent; }
+
+/* the rules card */
+.card-w .rules-l { text-align: left; margin: 14px 0 18px; padding-left: 22px; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.card-w .rules-l li { margin-bottom: 8px; }
+.card-w .rules-l li::marker { color: var(--muted); }
 
 /* 背单词排行榜 */
 .lb { margin: 18px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 14px 14px 10px; box-shadow: var(--shadow); text-align: left; }
@@ -1356,8 +1364,8 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       <div class="m3-over" id="spOver"></div>
     </div>
     <p class="mm-cap" id="spCap"></p>
-    <div class="sp-under"><span class="sp-food">🥣 狗粮 <b id="spFood">0</b> 份</span><button type="button" class="sp-book" id="spBook">📒 错词本 · <b id="spBookN">0</b> 个</button></div>
-    <p class="hint">每个词第一次就拼对才攒 0.3 份狗粮（错过一次再拼对就没有了），用来喂吉祥和小aki<br>拼错过的词会记进错词本，可以单独复习，第一次就拼对就会从本子上划掉<br>用下面的字母键盘拼，拼满会自动检查（电脑上也可以直接打字）· 每个词 10 分，错两次会告诉你答案<br>每天第一次拿到 70 分送 1 个爱心币</p>
+    <div class="sp-under"><span class="sp-day">🎯 今天拼对 <b id="spToday">0</b> / 50</span><span class="sp-food">🥣 狗粮 <b id="spFood">0</b> 份</span><button type="button" class="sp-book" id="spBook">📒 错词本 · <b id="spBookN">0</b> 个</button></div>
+    <p class="hint">每个词第一次就拼对才攒 0.3 份狗粮（错过一次再拼对就没有了），用来喂吉祥和小aki<br>拼错过的词会记进错词本，可以单独复习，第一次就拼对就会从本子上划掉<br>用下面的字母键盘拼，拼满会自动检查（电脑上也可以直接打字）· 每个词 10 分，错两次会告诉你答案<br>每天第一次拿到 70 分送 1 个爱心币 · 一天第一次就拼对 50 个词再送 1 个</p>
     <div class="lb" id="lb">
       <div class="lb-head"><b>🏆 背单词排行榜</b><div class="lb-tabs" id="lbTabs"><button type="button" data-r="today" class="on">今天</button><button type="button" data-r="week">近 7 天</button><button type="button" data-r="all">总共</button></div></div>
       <div id="lbBody"></div>
@@ -1398,7 +1406,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       <p class="cap-hint" id="capHint"></p>
       <button type="button" class="spin-btn" id="spinBtn">扭一下（10 💗）</button>
       <p class="coins">💗 爱心币 × <b id="coins">0</b></p>
-      <p class="earn-tip">陪吉祥玩可以赚爱心币：喂食、捡球回来、抱抱各 +1，摸摸 30 下 +1<br>陪玩每天最多赚 2 个 · 消消乐打通新关卡每天 1 个 · 翻牌配对每天 1 个 · 背单词 70 分每天 1 个 · 每天来看看送 1 个</p>
+      <p class="earn-tip">陪吉祥玩可以赚爱心币：喂食、捡球回来、抱抱各 +1，摸摸 30 下 +1<br>陪玩每天最多赚 2 个 · 消消乐打通新关卡每天 1 个 · 翻牌配对每天 1 个 · 背单词 70 分每天 1 个、一天拼对 50 个词再送 1 个 · 每天来看看送 1 个</p>
     </div>
     <div class="book">
       <h3>悄悄话收集册</h3>
@@ -2728,7 +2736,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       GIFTS = r && typeof r === 'object' ? r : {}; renderFood();
       var seen = giftsSeen();
       var fresh = Object.keys(GIFTS).filter(function (k) { var g = GIFTS[k]; return seen.indexOf(k) < 0 && g && g.n > 0; });
-      if (!fresh.length || !modal.hidden) return;   // a card is open: show it at the next check
+      if (!fresh.length || !modal.hidden || (gs.rulesV || 0) < RULES_V) return;   // a card is open, or the rules come first: show it later
       var n = 0, msgs = [];
       fresh.forEach(function (k) { n += Math.floor(GIFTS[k].n); if (GIFTS[k].msg) msgs.push(String(GIFTS[k].msg).slice(0, 60)); });
       try { localStorage.setItem(GIFT_SEEN_KEY, JSON.stringify(seen.concat(fresh))); } catch (e) {}
@@ -2743,6 +2751,27 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       say('林谋乐送狗粮来啦！🥣', 2600);
     });
   }
+  /* the new rules, explained once (remembered in her progress, so a second phone does not ask again) */
+  var RULES_V = 1;
+  function showRules() {
+    if ((gs.rulesV || 0) >= RULES_V) return false;
+    modal.hidden = false;
+    modal.innerHTML = '<div class="card-w rules"><span class="rar" style="--c:linear-gradient(135deg,#7fd3a8,#5b8def)">📢 吉祥小屋的新规则</span>' +
+      '<ol class="rules-l">' +
+      '<li><b>喂吉祥和小aki 要用狗粮</b> 🥣<br>喂一次用 1 份，吃饱度 +60</li>' +
+      '<li><b>狗粮靠背单词攒</b> 🔤<br>每个词<b>第一次就拼对</b> +0.3 份，错过一次再拼对就不算啦</li>' +
+      '<li><b>白天饿得快，晚上饿得慢</b> ☀️🌙<br>两只一天大约要吃 10 份，差不多要拼对 34 个词</li>' +
+      '<li><b>一天拼对 50 个词，送 1 个爱心币</b> 💗<br>一组拿到 70 分也照样送 1 个</li>' +
+      '<li><b>林谋乐也在背单词</b> 💪<br>他攒的狗粮会送给你，下面还有你们俩的排行榜 🏆</li>' +
+      '<li>接零食下线啦 👋</li></ol>' +
+      '<button type="button" class="close">知道啦，去背单词 💪</button></div>';
+    modal.querySelector('.close').addEventListener('click', function () {
+      gs.rulesV = RULES_V; gsave(); closeModal();
+      setTimeout(loadGifts, 400);   // a gift card waiting behind this one
+    });
+    return true;
+  }
+  onEnter.push(function () { setTimeout(showRules, 600); });
   onEnter.push(loadGifts);
   onEnter.push(lbLoad);
   window.addEventListener('message', function (e) {   // the embedded word page reports its height
@@ -3216,7 +3245,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   function snapshot() {
     return {
       pet: { hunger: stats.hunger, hungerAt: stats.hungerAt, mood: stats.mood, fed: stats.fed, pet: stats.pet, hit: stats.hit, akiHunger: stats.akiHunger, akiFed: stats.akiFed },
-      gacha: { earned: gs.earned, spent: gs.spent, food: foodState(), got: gs.got.slice().sort(function (a, b) { return a - b; }), lastDay: gs.lastDay, playDay: gs.playDay || '', playEarned: gs.playEarned || 0, voucher: gs.voucher || null, match: { lv: MS.lv, day: MS.day, earned: MS.earned }, memo: { best: MM.best, day: MM.day, earned: MM.earned }, catch: { best: CS.best, day: CS.day, earned: CS.earned }, spell: { best: SP.best, day: SP.day, earned: SP.earned, words: SP.words, wrong: SP.wrong, days: SP.days }, advent: { e: ADV.e, y: ADV.y, open: ADV.open } },
+      gacha: { earned: gs.earned, spent: gs.spent, food: foodState(), rulesV: gs.rulesV || 0, got: gs.got.slice().sort(function (a, b) { return a - b; }), lastDay: gs.lastDay, playDay: gs.playDay || '', playEarned: gs.playEarned || 0, voucher: gs.voucher || null, match: { lv: MS.lv, day: MS.day, earned: MS.earned }, memo: { best: MM.best, day: MM.day, earned: MM.earned }, catch: { best: CS.best, day: CS.day, earned: CS.earned }, spell: { best: SP.best, day: SP.day, earned: SP.earned, words: SP.words, wrong: SP.wrong, days: SP.days }, advent: { e: ADV.e, y: ADV.y, open: ADV.open } },
       life: { xp: L.xp, xpDay: L.xpDay || '', xpToday: L.xpToday || 0, diary: L.diary, wear: L.wear, wearAt: L.wearAt },
       updatedAt: gs.updatedAt
     };
@@ -3234,6 +3263,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     }
     if (typeof rg.earned === 'number' && rg.earned > gs.earned) { gs.earned = rg.earned; changed = true; }
     if (typeof rg.spent === 'number' && rg.spent > gs.spent) { gs.spent = rg.spent; changed = true; }
+    if (typeof rg.rulesV === 'number' && rg.rulesV > (gs.rulesV || 0)) { gs.rulesV = rg.rulesV; changed = true; }
     var rf = rg.food || {}, lf = foodState();
     ['got', 'used'].forEach(function (k) { if (typeof rf[k] === 'number' && rf[k] > lf[k]) { lf[k] = rf[k]; changed = true; } });
     (rg.got || []).forEach(function (i) {
@@ -3273,7 +3303,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       var v = rs.days[d], e = SP.days[d];
       if (!/^\d{4}-\d\d-\d\d$/.test(d) || !v) return;
       if (!e) { e = SP.days[d] = { right: 0, wrong: 0 }; }
-      ['right', 'wrong'].forEach(function (k) { if (typeof v[k] === 'number' && v[k] > e[k]) { e[k] = v[k]; changed = true; } });
+      ['right', 'wrong', 'coin'].forEach(function (k) { if (typeof v[k] === 'number' && v[k] > (e[k] || 0)) { e[k] = v[k]; changed = true; } });
     });
     Object.keys(rs.wrong || {}).forEach(function (k) {
       var v = rs.wrong[k];
@@ -3954,9 +3984,23 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   SP.best = typeof SP.best === 'number' ? SP.best : 0; SP.day = SP.day || ''; SP.earned = SP.earned || 0; SP.words = SP.words || 0;
   SP.wrong = SP.wrong && typeof SP.wrong === 'object' ? SP.wrong : {};   // word -> { n: times misspelled (0 = crossed off), at }
   SP.days = SP.days && typeof SP.days === 'object' ? SP.days : {};   // 'YYYY-MM-DD' -> { right, wrong }, for the leaderboard
+  var SP_DAY_GOAL = 50;   // words right the first time in a day for one coin
   function spDay(k) {   // right = first time; wrong = missed once or given up
     var d = todayStr(), e = SP.days[d] || (SP.days[d] = { right: 0, wrong: 0 });
-    e[k]++; gsave(); lbRender();
+    e[k]++;
+    if (k === 'right' && e.right >= SP_DAY_GOAL && !e.coin) {
+      e.coin = 1; gs.earned++; renderCoins(true);
+      toast('今天拼对 ' + SP_DAY_GOAL + ' 个词啦！爱心币 +1 💗');
+      say('一天拼对 ' + SP_DAY_GOAL + ' 个，太厉害了！🏆', 2600);
+      fireworks(1600);
+    }
+    gsave(); lbRender(); spToday();
+  }
+  function spToday() {
+    var e = SP.days[todayStr()] || {}, n = e.right || 0, box = $('.sp-day');
+    $('#spToday').textContent = n;
+    box.classList.toggle('done', !!e.coin);
+    box.title = e.coin ? '今天的爱心币已经拿到啦' : '一天拼对 ' + SP_DAY_GOAL + ' 个送 1 个爱心币';
   }
   var SP_BY = {};
   SP_WORDS.forEach(function (w) { SP_BY[w[0]] = w; });
@@ -3992,6 +4036,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     var len = sp.len || SP_ROUND;
     $('#spN').textContent = Math.min(sp.i + 1, len); $('#spLen').textContent = len;
     $('#spBookN').textContent = spWrong().length;
+    spToday();
     $('#spScore').textContent = sp.score;
     $('#spBest').textContent = SP.best || '-';
   }
