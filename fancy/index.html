@@ -4004,6 +4004,14 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   var SP_BY = {};
   SP_WORDS.forEach(function (w) { SP_BY[w[0]] = w; });
+  // over a thousand more, picked from 林谋乐's own word list; the 80 above work without this file
+  getJSON('words-ielts.json?v=1').then(function (r) {
+    if (!r || !Array.isArray(r.her)) return;
+    r.her.forEach(function (w) {
+      if (Array.isArray(w) && w.length === 4 && /^[a-z]+$/.test(w[0]) && !SP_BY[w[0]] && String(w[3]).indexOf('___') >= 0) { SP_WORDS.push(w); SP_BY[w[0]] = w; }
+    });
+    spHud();
+  });
   function spWrong() {   // the notebook, most-missed first
     return Object.keys(SP.wrong).filter(function (k) { return SP_BY[k] && SP.wrong[k].n > 0; })
       .sort(function (a, b) { return SP.wrong[b].n - SP.wrong[a].n || SP.wrong[b].at - SP.wrong[a].at; })
