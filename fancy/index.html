@@ -666,7 +666,7 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px
 @keyframes dropFall { to { transform: translate(-34px, 440px); } }
 /* ---------- weather end ---------- */
 
-/* ---------- notes from Moral ---------- */
+/* ---------- notes from Moule ---------- */
 .controls .mail { background: #fff0f4; border-color: var(--pink2); color: var(--pink); }
 .controls .mail.new { animation: nudge 1.2s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -1081,7 +1081,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     <div class="bday-banner" id="bdayBanner" hidden>🎂 生日快乐，范洁心！<button type="button" id="fireAgain">再放一次烟花 🎆</button></div>
     <p class="kicker">为你做的小角落</p>
     <h1>Mrs. Fancy</h1>
-    <p class="names">范洁心 <b>♥</b> Moral</p>
+    <p class="names">范洁心 <b>♥</b> Moule</p>
     <div class="px-scene">
       <span class="px-count" id="pxCount">🌸 点一下小树，摇一摇</span>
       <canvas id="pxTrees" width="180" height="64" role="img" aria-label="三棵像素小树，点一下会摇"></canvas>
@@ -1343,7 +1343,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   <div id="advWalletBox" hidden>
     <h3 class="wl-h">我的兑换券 🎟️ <small id="advWalletN"></small></h3>
     <div class="wl-grid" id="advWallet"></div>
-    <p class="hint">点一下看券面，截图给 Moral 就能兑现，兑换过的会盖上「已兑换」</p>
+    <p class="hint">点一下看券面，截图给 Moule 就能兑现，兑换过的会盖上「已兑换」</p>
   </div>
 </section>
 
@@ -1483,7 +1483,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       <p>往后的路还很长，我们慢慢走，一起走。</p>
       <p class="hl">我会一天比一天更爱你。</p>
       <p class="en">You are my favourite everyday ♥</p>
-      <p class="sign">—— 永远爱你的 Moral</p>
+      <p class="sign">—— 永远爱你的 Moule</p>
     </div>
     <figure class="polaroid">
       <img src="background.jpg" alt="我们的照片" width="744" height="1000" loading="lazy">
@@ -1493,7 +1493,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
 </section>
 
 <footer>
-  Made with ♥ for Mrs. Fancy, by <a href="/">Moral</a><br>
+  Made with ♥ for Mrs. Fancy, by <a href="/">Moule</a><br>
   2024 – 2026
 </footer>
 
@@ -2377,7 +2377,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   function claimVoucher(btn) {
     if (gs.voucher) { showFinal(); return; }
-    if (!EMAILJS.key) { toast('兑换券还在路上，先截图这张券给 Moral 也能兑换哦'); return; }
+    if (!EMAILJS.key) { toast('兑换券还在路上，先截图这张券给 Moule 也能兑换哦'); return; }
     btn.disabled = true; btn.textContent = '寄出中… 📮';
     var t = new Date(), code = voucherCode();
     var when = t.getFullYear() + ' 年 ' + (t.getMonth() + 1) + ' 月 ' + t.getDate() + ' 日 ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
@@ -2391,7 +2391,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       fireworks(3000); toast('兑换券已经寄到你的邮箱啦 💌'); showFinal();
     }).catch(function () {
       btn.disabled = false; btn.textContent = '提取兑换券 📮';
-      toast('寄出失败了，等一下再试试，或者截图给 Moral 也能兑换');
+      toast('寄出失败了，等一下再试试，或者截图给 Moule 也能兑换');
     });
   }
   function showFinal() {
@@ -2400,7 +2400,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     modal.innerHTML = '<div class="card-w ssr" style="--c:linear-gradient(135deg,#ff9bb5,#ffc94d)">' +
       '<span class="rar">🎁 隐藏款</span><p class="no">全部 ' + WHISPERS.length + ' 条悄悄话收集完成！</p>' +
       '<div class="ticket"><div class="t-main"><span class="t-k">JELLYCAT · TOY VOUCHER</span><b>玩具兑换券</b>' +
-      '<span class="t-d">凭此券可向 Moral 兑换任意一只 Jellycat 玩偶 🧸</span>' +
+      '<span class="t-d">凭此券可向 Moule 兑换任意一只 Jellycat 玩偶 🧸</span>' +
       '<span class="t-f">持券人：范洁心 · 有效期：一辈子</span></div><div class="t-stub"><b>壹</b>张</div></div>' +
       (done
         ? '<p class="no">兑换码 <b class="code">' + done.code + '</b><br>已经寄到你的邮箱啦 📮</p><button type="button" class="close">好耶 💗</button>'
@@ -2537,35 +2537,35 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     if (FEST.fireworks) onEnter.push(function () { fireworks(6000); });
   }
 
-  /* ---------- 圣诞倒数日历: one draw a day from Dec 1. Most days win a voucher Moral redeems in person
+  /* ---------- 圣诞倒数日历: one draw a day from Dec 1. Most days win a voucher Moule redeems in person
      (marked used on redeem.html, kept under /fancy/coupons); some days the draw comes up empty.
      t: v (voucher: k name, i icon, x text) | miss | big (the 25th) ---------- */
   var ADVENT = {
-    1: { t: 'v', k: '奶茶兑换券', i: '🧋', x: '凭此券可以向 Moral 兑换一杯奶茶，甜度和小料你说了算。' },
+    1: { t: 'v', k: '奶茶兑换券', i: '🧋', x: '凭此券可以向 Moule 兑换一杯奶茶，甜度和小料你说了算。' },
     2: { t: 'miss' },
-    3: { t: 'v', k: '寿司兑换券', i: '🍣', x: '凭此券可以向 Moral 兑换一顿寿司，想吃几盘吃几盘。' },
-    4: { t: 'v', k: '咖啡兑换券', i: '☕', x: '凭此券可以向 Moral 兑换一杯咖啡，热的冰的都可以。' },
+    3: { t: 'v', k: '寿司兑换券', i: '🍣', x: '凭此券可以向 Moule 兑换一顿寿司，想吃几盘吃几盘。' },
+    4: { t: 'v', k: '咖啡兑换券', i: '☕', x: '凭此券可以向 Moule 兑换一杯咖啡，热的冰的都可以。' },
     5: { t: 'miss' },
-    6: { t: 'v', k: '小蛋糕兑换券', i: '🍰', x: '凭此券可以向 Moral 兑换一块小蛋糕，口味你挑。' },
-    7: { t: 'v', k: '冰淇淋兑换券', i: '🍦', x: '凭此券可以向 Moral 兑换一个冰淇淋，冬天吃也可以！' },
+    6: { t: 'v', k: '小蛋糕兑换券', i: '🍰', x: '凭此券可以向 Moule 兑换一块小蛋糕，口味你挑。' },
+    7: { t: 'v', k: '冰淇淋兑换券', i: '🍦', x: '凭此券可以向 Moule 兑换一个冰淇淋，冬天吃也可以！' },
     8: { t: 'miss' },
-    9: { t: 'v', k: '鲜花兑换券', i: '💐', x: '凭此券可以向 Moral 兑换一束花。' },
-    10: { t: 'v', k: '火锅兑换券', i: '🍲', x: '凭此券可以向 Moral 兑换一顿火锅，Moral 负责涮和夹菜。' },
+    9: { t: 'v', k: '鲜花兑换券', i: '💐', x: '凭此券可以向 Moule 兑换一束花。' },
+    10: { t: 'v', k: '火锅兑换券', i: '🍲', x: '凭此券可以向 Moule 兑换一顿火锅，Moule 负责涮和夹菜。' },
     11: { t: 'miss' },
-    12: { t: 'v', k: '炸鸡兑换券', i: '🍗', x: '凭此券可以向 Moral 兑换一份炸鸡，配可乐。' },
-    13: { t: 'v', k: '电影兑换券', i: '🎬', x: '凭此券可以和 Moral 去看一场电影，片子你选，爆米花他买。' },
+    12: { t: 'v', k: '炸鸡兑换券', i: '🍗', x: '凭此券可以向 Moule 兑换一份炸鸡，配可乐。' },
+    13: { t: 'v', k: '电影兑换券', i: '🎬', x: '凭此券可以和 Moule 去看一场电影，片子你选，爆米花他买。' },
     14: { t: 'miss' },
-    15: { t: 'v', k: '奶茶兑换券', i: '🧋', x: '又一杯奶茶！凭此券可以向 Moral 兑换一杯奶茶。' },
-    16: { t: 'v', k: '甜甜圈兑换券', i: '🍩', x: '凭此券可以向 Moral 兑换一个甜甜圈。' },
+    15: { t: 'v', k: '奶茶兑换券', i: '🧋', x: '又一杯奶茶！凭此券可以向 Moule 兑换一杯奶茶。' },
+    16: { t: 'v', k: '甜甜圈兑换券', i: '🍩', x: '凭此券可以向 Moule 兑换一个甜甜圈。' },
     17: { t: 'miss' },
-    18: { t: 'v', k: '零食大礼包兑换券', i: '🍫', x: '凭此券可以向 Moral 兑换一大袋零食，超市里随便挑。' },
-    19: { t: 'v', k: '咖啡兑换券', i: '☕', x: '再来一杯！凭此券可以向 Moral 兑换一杯咖啡。' },
+    18: { t: 'v', k: '零食大礼包兑换券', i: '🍫', x: '凭此券可以向 Moule 兑换一大袋零食，超市里随便挑。' },
+    19: { t: 'v', k: '咖啡兑换券', i: '☕', x: '再来一杯！凭此券可以向 Moule 兑换一杯咖啡。' },
     20: { t: 'miss' },
-    21: { t: 'v', k: '饺子兑换券', i: '🥟', x: '冬至快乐！凭此券可以向 Moral 兑换一顿饺子。' },
-    22: { t: 'v', k: '草莓兑换券', i: '🍓', x: '凭此券可以向 Moral 兑换一盒草莓。' },
-    23: { t: 'v', k: '抓娃娃兑换券', i: '🧸', x: '凭此券可以让 Moral 陪你去抓娃娃，抓到为止。' },
-    24: { t: 'v', k: '平安果兑换券', i: '🍎', x: '平安夜快乐！凭此券可以向 Moral 兑换一个平安果。' },
-    25: { t: 'big', c: 5, k: '圣诞愿望券', i: '🎄', x: '凭此券可以向 Moral 许一个圣诞愿望，Moral 一定做到。',
+    21: { t: 'v', k: '饺子兑换券', i: '🥟', x: '冬至快乐！凭此券可以向 Moule 兑换一顿饺子。' },
+    22: { t: 'v', k: '草莓兑换券', i: '🍓', x: '凭此券可以向 Moule 兑换一盒草莓。' },
+    23: { t: 'v', k: '抓娃娃兑换券', i: '🧸', x: '凭此券可以让 Moule 陪你去抓娃娃，抓到为止。' },
+    24: { t: 'v', k: '平安果兑换券', i: '🍎', x: '平安夜快乐！凭此券可以向 Moule 兑换一个平安果。' },
+    25: { t: 'big', c: 5, k: '圣诞愿望券', i: '🎄', x: '凭此券可以向 Moule 许一个圣诞愿望，Moule 一定做到。',
           letter: '圣诞快乐，范洁心。\n\n这是我们结婚以后的第一个圣诞节。\n\n这一年我们隔着好远，很多时候只能在屏幕里看着你，所以我做了这个小角落，让吉祥替我每天陪着你。\n\n谢谢你嫁给我，谢谢你一直等我。\n以后的每一个圣诞节，我都想在你身边过。\n\n再过四天，就是我们的结婚一周年，\n也是我们在一起的第 1000 天。\n我爱你，一直都是。\n\n—— 林谋乐' }
   };
   var MISS = ['啊呀，今天没有抽到兑换券 🥲\n明天再来抽吧！', '呜… 今天手气不太好，什么都没抽到\n吉祥说明天一定行！🐾', '今天是空的 💨\n别灰心，明天再来抽一次！'];
@@ -2611,7 +2611,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     modal.hidden = false;
     modal.innerHTML = '<div class="card-w ssr"><span class="rar" style="--c:linear-gradient(135deg,#ffc94d,#ff7a9c)">🎉 好消息</span>' +
       '<p class="msg">林谋乐中 AAAI 了！<br>奶茶券翻倍 🧋🧋</p>' + ticket(g, n, r, g.tag) +
-      '<p class="no">' + (fresh ? '再送你一张奶茶券，已经放进「我的兑换券」啦 💗' : r ? '这张已经兑换过啦 💗' : '这是多送你的那一张，截图给 Moral 就能兑现') + '</p>' +
+      '<p class="no">' + (fresh ? '再送你一张奶茶券，已经放进「我的兑换券」啦 💗' : r ? '这张已经兑换过啦 💗' : '这是多送你的那一张，截图给 Moule 就能兑现') + '</p>' +
       '<button type="button" class="close">' + (fresh ? '收下啦 💗' : '好的 💗') + '</button></div>';
     modal.querySelector('.close').addEventListener('click', closeModal);
   }
@@ -2631,7 +2631,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   function ticket(g, n, r, tag) {
     return '<div class="ticket' + (r ? ' used' : '') + '"><div class="t-main"><span class="t-k">MORAL · CHRISTMAS COUPON</span><b>' + g.k + '</b><span class="t-d">' + esc(g.x) + '</span>' +
-      '<span class="t-f">' + (tag || '12 月 ' + n + ' 日抽到') + ' · ' + (r ? '已兑换 ✓ ' + when(r) : '还没兑换 · 找 Moral 兑现') + '</span></div><div class="t-stub"><b>' + g.i + '</b>' + (r ? '已用' : '券') + '</div></div>';
+      '<span class="t-f">' + (tag || '12 月 ' + n + ' 日抽到') + ' · ' + (r ? '已兑换 ✓ ' + when(r) : '还没兑换 · 找 Moule 兑现') + '</span></div><div class="t-stub"><b>' + g.i + '</b>' + (r ? '已用' : '券') + '</div></div>';
   }
   function renderAdvent() {
     var ws = wallet();
@@ -2665,7 +2665,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     var g = ADVENT[n], body, y = XM && XM.preview ? XM.y : ADV.y, r = (COUPONS_RT[cid(y, n)] || {}).redeemedAt;
     if (g.t === 'miss') body = '<p class="msg">' + esc(MISS[n % MISS.length]).replace(/\n/g, '<br>') + '</p>';
     else if (g.t === 'big') body = '<div class="adv-letter">' + esc(g.letter) + '</div>' + ticket(g, n, r) + '<p class="no">爱心币 +' + g.c + ' 💗</p>';
-    else body = '<p class="no">恭喜抽到 ' + g.i + '</p>' + ticket(g, n, r) + '<p class="no">' + (r ? '这张已经兑换过啦 💗' : '已经放进下面的「我的兑换券」啦，截图给 Moral 就能兑现') + '</p>';
+    else body = '<p class="no">恭喜抽到 ' + g.i + '</p>' + ticket(g, n, r) + '<p class="no">' + (r ? '这张已经兑换过啦 💗' : '已经放进下面的「我的兑换券」啦，截图给 Moule 就能兑现') + '</p>';
     modal.hidden = false;
     modal.innerHTML = '<div class="card-w' + (n === 25 ? ' ssr' : '') + '"><span class="rar" style="--c:linear-gradient(135deg,#7fd3a8,#e94f6e)">🎄 12 月 ' + n + ' 日的抽奖</span>' +
       body + '<button type="button" class="close">' + (n === 25 ? '圣诞快乐 🎄' : g.t === 'miss' ? '明天再来 💪' : '收下啦 💗') + '</button></div>';
@@ -2901,8 +2901,8 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     if (e.hit) s += e.hit === 1 ? '还敲了我一下，哼。' : '还敲了我 ' + e.hit + ' 下，哼！不过我原谅她了。';
     if (e.got && e.got.length) s += '她从扭蛋机里扭到了悄悄话 ' + e.got.map(function (n) { return 'No.' + (n + 1); }).join('、') + '。';
     if (e.lv) s += '我的亲密度升到了 Lv.' + e.lv + '！';
-    if (e.note) s += '我还帮 Moral 给她送了' + (e.note > 1 ? ' ' + e.note + ' 张' : '一张') + '纸条，她看完笑得好开心。';
-    if (e.letter) s += '她还写了' + (e.letter > 1 ? ' ' + e.letter + ' 封' : '一封') + '信，让我送给 Moral，我跑得可快了！';
+    if (e.note) s += '我还帮 Moule 给她送了' + (e.note > 1 ? ' ' + e.note + ' 张' : '一张') + '纸条，她看完笑得好开心。';
+    if (e.letter) s += '她还写了' + (e.letter > 1 ? ' ' + e.letter + ' 封' : '一封') + '信，让我送给 Moule，我跑得可快了！';
     return s + ENDINGS[hashStr(day + 'e') % ENDINGS.length];
   }
   var diaryShown = 4;
@@ -3521,7 +3521,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     }, 3800);
   }
 
-  /* ---------- notes from Moral: written on write.html, kept in Firebase under /fancy/notes,
+  /* ---------- notes from Moule: written on write.html, kept in Firebase under /fancy/notes,
      and 吉祥 brings each new one over in an envelope ---------- */
   var NOTES = CLOUD.replace('state.json', 'notes'), READ_KEY = 'jixiang-notes-read';
   var notes = [], readIds = {}, LETTER_ON = false;
@@ -3534,7 +3534,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       if (!r || typeof r !== 'object') return;
       notes = Object.keys(r).map(function (id) {
         var n = r[id] || {};
-        return { id: id, text: String(n.text || ''), from: String(n.from || 'Moral'), at: +n.at || 0, readAt: +n.readAt || 0 };
+        return { id: id, text: String(n.text || ''), from: String(n.from || 'Moule').replace(/^Moral$/, 'Moule'), at: +n.at || 0, readAt: +n.readAt || 0 };
       }).filter(function (n) { return n.text; }).sort(function (a, b) { return b.at - a.at; });
       renderMail();
       if (unread().length && !LETTER_ON) bringLetter();
@@ -3560,7 +3560,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   function openNote(n) {
     modal.hidden = false;
     modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#ffb3c6,#ff7a9c)">💌 ' + esc(n.from) + ' 写给你的纸条</span>' +
-      '<p class="note">' + esc(n.text) + '</p><p class="note-meta"><b>—— ' + esc(n.from || 'Moral') + '</b><br>写于 ' + when(n.at) + '</p><button type="button" class="close">收到啦 💗</button><button type="button" class="later reply">给他回信 ✍️</button></div>';
+      '<p class="note">' + esc(n.text) + '</p><p class="note-meta"><b>—— ' + esc(n.from || 'Moule') + '</b><br>写于 ' + when(n.at) + '</p><button type="button" class="close">收到啦 💗</button><button type="button" class="later reply">给他回信 ✍️</button></div>';
     var fresh = !n.readAt && !readIds[n.id];
     if (fresh) {
       n.readAt = Date.now(); readIds[n.id] = 1;
@@ -3588,7 +3588,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     modal.hidden = false;
     modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#ffb3c6,#ff7a9c)">📮 吉祥的信箱</span>' +
       '<div class="mb-tabs"><button type="button" data-t="in">他写给我的</button><button type="button" data-t="out">我写给他的</button></div>' +
-      '<div class="mb"></div><button type="button" class="close write">✍️ 给 Moral 写信</button><button type="button" class="later">关上信箱</button></div>';
+      '<div class="mb"></div><button type="button" class="close write">✍️ 给 Moule 写信</button><button type="button" class="later">关上信箱</button></div>';
     function show(t) {
       tab = t;
       [].forEach.call(modal.querySelectorAll('.mb-tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
@@ -3613,7 +3613,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     openMailbox('in');
   });
 
-  /* her letters back to Moral: kept under /fancy/letters and read on write.html; 吉祥 runs off to deliver them */
+  /* her letters back to Moule: kept under /fancy/letters and read on write.html; 吉祥 runs off to deliver them */
   var LETTERS = CLOUD.replace('state.json', 'letters'), FROM_KEY = 'jixiang-letter-from';
   var letters = [], SENDING = false;
   function loadLetters() {
@@ -3627,7 +3627,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   function openLetter(n) {
     modal.hidden = false;
-    modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#8ec2ff,#b39cff)">✉️ 我写给 Moral 的信</span>' +
+    modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#8ec2ff,#b39cff)">✉️ 我写给 Moule 的信</span>' +
       '<p class="note">' + esc(n.text) + '</p><p class="note-meta"><b>—— ' + esc(n.from) + '</b><br>写于 ' + when(n.at) +
       '<br>' + (n.readAt ? '他在 ' + when(n.readAt) + ' 看过了 💗' : '他还没看') + '</p><button type="button" class="close">好</button></div>';
     modal.querySelector('.close').addEventListener('click', function () { openMailbox('out'); });
@@ -3636,7 +3636,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     var from = 'Fancy';
     try { from = localStorage.getItem(FROM_KEY) || from; } catch (e) {}
     modal.hidden = false;
-    modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#8ec2ff,#b39cff)">✍️ 写给 Moral 的信</span>' +
+    modal.innerHTML = '<div class="card-w"><span class="rar" style="--c:linear-gradient(135deg,#8ec2ff,#b39cff)">✍️ 写给 Moule 的信</span>' +
       (re ? '<p class="no">回复他的纸条：' + esc(re.text.split('\n')[0].slice(0, 22)) + (re.text.length > 22 ? '…' : '') + '</p>' : '') +
       '<textarea class="note" maxlength="600" placeholder="想对他说的话…"></textarea>' +
       '<p class="note-meta">署名 <input class="lt-from" maxlength="20" value="' + esc(from) + '"></p>' +
@@ -3651,7 +3651,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       fetch(LETTERS + '.json', { method: 'POST', body: JSON.stringify({ text: t, from: f, at: Date.now(), re: re ? re.id : '' }) }).then(function (r) {
         if (!r.ok) throw new Error('send failed');
         closeModal(); track('letter'); loadLetters(); sendOff();
-        toast('信交给吉祥啦，它这就给 Moral 送去 💌');
+        toast('信交给吉祥啦，它这就给 Moule 送去 💌');
       }).catch(function () {
         send.disabled = false; send.textContent = '交给吉祥送去 🐾';
         toast('没送出去，检查一下网络再试试');
@@ -3663,7 +3663,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     SENDING = true; renderWear();
     var r = yard.getBoundingClientRect();
     if (r.top < 0 || r.bottom > innerHeight) yard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    say('我这就给 Moral 送去！🐾', 2000);
+    say('我这就给 Moule 送去！🐾', 2000);
     walkTo(W, true, function () {
       setTimeout(function () {
         SENDING = false; renderWear(); flash('happy', 1800);

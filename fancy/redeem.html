@@ -58,7 +58,7 @@ h2 { font-weight: 400; font-size: 20px; margin: 26px 0 10px; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function card(c) {
     return '<div class="c' + (c.redeemedAt ? ' used' : '') + '" data-id="' + esc(c.id) + '"><span class="i">' + esc(c.icon || '🎟️') + '</span><div class="b"><b>' + esc(c.name) + '</b>' +
-      '<p>' + esc(c.text || '') + '</p><p>' + (c.year || '') + ' 年 12 月 ' + c.day + ' 日的抽奖 · 抽到于 ' + when(c.at) +
+      '<p>' + esc(String(c.text || '').replace(/Moral/g, 'Moule')) + '</p><p>' + (c.year || '') + ' 年 12 月 ' + c.day + ' 日的抽奖 · 抽到于 ' + when(c.at) +
       (c.redeemedAt ? ' · 已兑换 ' + when(c.redeemedAt) : '') + '</p></div>' +
       (c.redeemedAt ? '<button type="button" data-act="undo">撤销</button>' : '<button type="button" data-act="use">核销 ✓</button>') + '</div>';
   }
