@@ -71,6 +71,7 @@
   .w span { margin-left: auto; }
   .cap { text-align: center; min-height: 22px; margin: 12px 0 6px; font-size: 15px; }
   .under { text-align: center; }
+  #bankCard, h3, #hist { display: none !important; }   /* the dog food is gone */
   /* embedded in Fancy's page: practice only */
   .embed body { padding: 2px 2px 10px; background: transparent; }
   .embed h1, .embed .sub, .embed h3, .embed #hist, .embed #lb, .embed .gift, .embed #note { display: none !important; }
@@ -103,7 +104,7 @@
 <body>
 <div class="wrap">
   <h1>林谋乐背单词 🔤</h1>
-  <p class="sub">雅思中高级 + 高级词汇，一共 <span id="wordN">160</span> 个 · 第一次就拼对的词攒 1 份狗粮<br>这里的狗粮不能喂狗，只能送给 Fancy</p>
+  <p class="sub">雅思中高级 + 高级词汇，一共 <span id="wordN">160</span> 个</p>
 
   <div class="card" id="bankCard">
     <div class="bank"><b id="mine">0</b><span>份狗粮</span><small id="mineSub"></small></div>
@@ -119,7 +120,7 @@
     <div class="sp-pos" id="spPos"></div>
     <div class="sp-cn" id="spCn"></div>
     <p class="sp-ex" id="spEx"></p>
-    <button type="button" class="sp-say" id="spSay">🔊 听发音</button>
+    <button type="button" class="sp-say" id="spSay">🔊 听发音</button> <button type="button" class="sp-say" id="spRead">🔊 读句子</button>
     <div class="sp-slots" id="spSlots"></div>
     <p class="sp-left" id="spLeft"></p>
     <div class="sp-kb" id="spKb"></div>
@@ -352,13 +353,13 @@
       sp.score += 10; sp.busy = true; sp.done.push({ w: w, ok: true, retry: sp.tries > 0 });
       if (!sp.tries) mark(w[0], false);
       day(sp.tries ? 'wrong' : 'right');
-      var food = sp.tries ? 0 : 1;   // only a first-time right answer earns food (his, even when typed on her page)
+      var food = 0;   // dog food is gone
       if (food) { ME.food.got = r1(ME.food.got + food); sp.food = r1(sp.food + food); }
       ME.words++;
       save();
       row.classList.add('ok'); speak(w[0]); hud();
       $('#spEx').innerHTML = esc(w[3]).replace('___', '<b>' + w[0] + '</b>');
-      $('#spCap').textContent = '🎉 ' + w[0] + ' +10' + (food ? ' · 狗粮 +1 🥣' : '');
+      $('#spCap').textContent = '🎉 ' + w[0] + ' +10' + '';
       setTimeout(next, 1500);
       return;
     }
@@ -384,8 +385,7 @@
     if (record) ME.best = sp.score;
     save();
     menu('<div><p class="big">' + (sp.review ? '复习完啦' : sp.score === sp.len * 10 ? '满分！🏆' : record ? '新纪录 🏆' : '这一组背完啦') + '</p>' +
-      (EMBED ? '<p>拼对 ' + right + ' / ' + sp.len + ' · 林谋乐攒了 ' + sp.food + ' 份狗粮 🥣</p><p>这些是林谋乐的，Fancy 的狗粮不会增加哦</p>'
-        : '<p>拼对 ' + right + ' / ' + sp.len + ' · 攒了 ' + sp.food + ' 份狗粮 🥣</p><p>现在可以送给她 ' + whole() + ' 份（只能送整份）</p>') + rows(sp.done) +
+      '<p>拼对 ' + right + ' / ' + sp.len + '</p>' + rows(sp.done) +
       '<button type="button" class="go" data-go>再来一组 ↻</button> ' + reviewBtn() + '</div>');
   }
   function openBook() {
@@ -398,6 +398,7 @@
   $('#spBook').addEventListener('click', openBook);
   $('#spSkip').addEventListener('click', function () { if (sp.on && !sp.busy) reveal(); });
   $('#spSay').addEventListener('click', function () { if (sp.on) speak(cur()[0]); });
+  $('#spRead').addEventListener('click', function () { if (sp.on) speak(cur()[3].replace('___', cur()[0])); });   // the example, read with the word in it
   function clicks(e) {
     if (e.target.closest('[data-go]')) { start(); return; }
     if (e.target.closest('[data-review]')) { start(true); return; }
@@ -406,7 +407,7 @@
   $('#spOver').addEventListener('click', clicks);
   $('#bookBox').addEventListener('click', clicks);
   function ready() {
-    menu('<div><p class="big">' + (EMBED ? '林谋乐的单词' : '开始背单词') + '</p><p>雅思中高级 + 高级词汇，一组 ' + ROUND + ' 个</p><p>' + (EMBED ? '这是林谋乐背单词的，Fancy 背了也不会增加狗粮哦' : '第一次就拼对就攒 1 份狗粮') + '</p>' +
+    menu('<div><p class="big">' + (EMBED ? '林谋乐的单词' : '开始背单词') + '</p><p>雅思中高级 + 高级词汇，一组 ' + ROUND + ' 个</p><p>' + (EMBED ? '这是林谋乐背单词的' : '看英文释义和例句，把单词拼出来') + '</p>' +
       '<button type="button" class="go" data-go>开始 ▶</button> ' + reviewBtn() + '</div>');
   }
   /* ---------- 背单词排行榜: this page's player against the other one ---------- */

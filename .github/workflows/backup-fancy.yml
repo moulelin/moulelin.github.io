@@ -65,6 +65,7 @@ jobs:
                   "rulesV": max(ng.get("rulesV", 0), og.get("rulesV", 0)),
                   # 背单词: best score and words spelled, from either side
                   "spell": {**{k: max((ng.get("spell") or {}).get(k, 0), (og.get("spell") or {}).get(k, 0)) for k in ("best", "words")},
+                            "read": sorted(set((ng.get("spell") or {}).get("read") or []) | set((og.get("spell") or {}).get("read") or [])),
                             # the misspelled-words notebook: per word, whichever side changed it last
                             "wrong": (lambda a, b: {k: max((x for x in (a.get(k), b.get(k)) if x), key=lambda x: x.get("at", 0)) for k in set(a) | set(b)})(
                                 (ng.get("spell") or {}).get("wrong") or {}, (og.get("spell") or {}).get("wrong") or {}),
