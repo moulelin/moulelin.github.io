@@ -4379,7 +4379,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       '<div class="rd-ctl"><button type="button" class="spin-btn" data-rspell>🔤 拼一拼今天的 ' + RD.s.lines.length + ' 个词</button>' +
       '<button type="button" class="spin-btn ghost" data-story>' + (left ? '明天的冒险 ▶' : '再听一个 ▶') + '</button></div>';
   }
-  function rdNext() {
+  function rdNext(fromBox) {   // only the button under the yard scrolls the page to the new line
     var s = RD.s, n = s.lines.length;
     if (RD.i >= n - 1) { rdEnd(); return; }
     RD.i++;
@@ -4390,7 +4390,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
       setTimeout(function () { if (RD) { AKI.glad = now() + 1800; if (RD.comes) akiSay(pick(['哈哈哈哈 😂', '我就知道～', '又被打脸啦 🐾']), 2200); } }, 700);
     }
     rdDraw();
-    var p = $('#rdBox .rd-p.now'); if (p && RD.i > 0) { var r = p.getBoundingClientRect(); if (r.bottom > innerHeight) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    var p = $('#rdBox .rd-p.now'); if (p && fromBox && RD.i > 0) { var r = p.getBoundingClientRect(); if (r.bottom > innerHeight) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
   function rdEnd() {   // tapping 讲完啦: both dogs celebrate, the bubble shows what is next
     AKI.stayHome = false; flash('jump', 900); flash('happy', 2200); AKI.glad = now() + 2200;
@@ -4405,7 +4405,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     var b;
     if ((b = e.target.closest('[data-rw]'))) { rdSay(b.dataset.rw, b); return true; }
     if (!RD) return false;
-    if (e.target.closest('[data-rnext]')) { rdNext(); return true; }
+    if (e.target.closest('[data-rnext]')) { rdNext(!!e.target.closest('#rdBox')); return true; }
     if ((b = e.target.closest('[data-rsay]'))) { var l = RD.s.lines[+b.dataset.rsay]; spPuppy(l.en.replace('___', l.w)); return true; }
     if (e.target.closest('[data-ren]')) { RD.en = !RD.en; rdDraw(); return true; }
     if (e.target.closest('[data-rspell]')) { var s = RD.s; rdStop(); spToYard(false); spStartList(s.lines.map(function (l) { var w = SP_BY[l.w]; return w || [l.w, '', l.g || '', l.en]; })); return true; }
