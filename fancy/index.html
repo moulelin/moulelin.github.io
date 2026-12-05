@@ -1329,7 +1329,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     <span>💗 心情<span class="bar"><i id="moodBar"></i></span></span>
   </div>
   <p class="counts">累计喂了 <b id="cFed">0</b> 次 · 摸了 <b id="cPet">0</b> 下 · 敲了 <b id="cHit">0</b> 下</p>
-  <p class="hint">在吉祥身上来回滑动可以摸摸它 · 点它一下会敲它脑袋（连敲三下它会生气哦）<br>喂食要用狗粮：去下面「吉祥背单词」，每个词第一次就拼对才攒 0.3 份，多拼多攒，可以一直存着<br>每喂一次用 1 份 · 白天（8 点到 22 点）饿得快，晚上饿得慢 · 两只一天大约要吃 10 份（差不多要第一次就拼对 34 个词） · 林谋乐背单词攒的狗粮也会送过来 · 太久不理它，它会自己睡着<br>小aki 是吉祥的小跟班，吉祥去哪它跟到哪 · 点它一下会跟你说话 · 两只要分开喂，只喂一只另一只会眼馋<span class="hint3d"><br>院子里的东西也能点：信箱看纸条 · 大树会掉叶子 · 小鸭会叫 · 路灯能开关</span></p>
+  <p class="hint">在吉祥身上来回滑动可以摸摸它 · 点它一下会敲它脑袋（连敲三下它会生气哦）<br>喂食要用狗粮：去下面「吉祥背单词」，每个词第一次就拼对攒 1 份，多拼多攒，可以一直存着<br>每喂一次用 1 份 · 白天（8 点到 22 点）饿得快，晚上饿得慢 · 两只一天大约要吃 10 份（差不多第一次就拼对 10 个词） · 林谋乐背单词攒的狗粮也会送过来 · 太久不理它，它会自己睡着<br>小aki 是吉祥的小跟班，吉祥去哪它跟到哪 · 点它一下会跟你说话 · 两只要分开喂，只喂一只另一只会眼馋<span class="hint3d"><br>院子里的东西也能点：信箱看纸条 · 大树会掉叶子 · 小鸭会叫 · 路灯能开关</span></p>
 </section>
 
 <section class="block" id="advent" hidden>
@@ -1365,7 +1365,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     </div>
     <p class="mm-cap" id="spCap"></p>
     <div class="sp-under"><span class="sp-day">🎯 今天拼对 <b id="spToday">0</b> / 50</span><span class="sp-food">🥣 狗粮 <b id="spFood">0</b> 份</span><button type="button" class="sp-book" id="spBook">📒 错词本 · <b id="spBookN">0</b> 个</button></div>
-    <p class="hint">每个词第一次就拼对才攒 0.3 份狗粮（错过一次再拼对就没有了），用来喂吉祥和小aki<br>拼错过的词会记进错词本，可以单独复习，第一次就拼对就会从本子上划掉<br>用下面的字母键盘拼，拼满会自动检查（电脑上也可以直接打字）· 每个词 10 分，错两次会告诉你答案<br>每天第一次拿到 70 分送 1 个爱心币 · 一天第一次就拼对 50 个词再送 1 个</p>
+    <p class="hint">每个词第一次就拼对就攒 1 份狗粮（错过一次再拼对就没有了），用来喂吉祥和小aki<br>拼错过的词会记进错词本，可以单独复习，第一次就拼对就会从本子上划掉<br>用下面的字母键盘拼，拼满会自动检查（电脑上也可以直接打字）· 每个词 10 分，错两次会告诉你答案<br>每天第一次拿到 70 分送 1 个爱心币 · 一天第一次就拼对 50 个词再送 1 个</p>
     <div class="lb" id="lb">
       <div class="lb-head"><b>🏆 背单词排行榜</b><div class="lb-tabs" id="lbTabs"><button type="button" data-r="today" class="on">今天</button><button type="button" data-r="week">近 7 天</button><button type="button" data-r="all">总共</button></div></div>
       <div id="lbBody"></div>
@@ -1628,7 +1628,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   }
   // hunger drops in real time, from full to empty in about 8 hours (hungry three times a day)
   // hunger falls 17 an hour by day (8:00–22:00) and 6 an hour at night: about 300 a day,
-  // so a meal of 60 means 5 meals a dog and 10 for both: about 34 words spelled right first time at 0.3 a word
+  // so a meal of 60 means 5 meals a dog and 10 for both: about 10 words spelled right first time at 1 a word
   var HUNGER_DAY = 17, HUNGER_NIGHT = 6, MEAL = 60;
   function hungerRate(h) { return h >= 8 && h < 22 ? HUNGER_DAY : HUNGER_NIGHT; }
   function hungerLoss(a, b) {   // summed hour by hour on her clock; a week away empties the bowl anyway
@@ -2233,7 +2233,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     Object.keys(GIFTS).forEach(function (k) { var g = GIFTS[k]; if (g && typeof g.n === 'number' && g.n > 0 && g.n <= 1000) s += Math.floor(g.n); });
     return s;
   }
-  var FOOD_PER_WORD = 0.3;   // portions for a word spelled right the first time; a meal takes a whole one
+  var FOOD_PER_WORD = 1;   // portions for a word spelled right the first time; a meal takes a whole one
   function r1(x) { return Math.round(x * 10) / 10; }   // tenths, so 0.1 + 0.2 stays 0.3
   function fmtFood(x) { return String(r1(x)); }
   function foodLeft() { var f = foodState(); return f ? Math.max(0, r1(f.got + giftTotal() - f.used)) : 0; }
@@ -2248,7 +2248,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   function addFood(n) { var f = foodState(); if (!f) return; f.got = r1(f.got + n); gsave(); renderFood(true); }
   function useFood() {
     var f = foodState();
-    if (!f || foodLeft() < 1) { toast('狗粮不够 1 份啦 🥣 去下面背单词，第一次就拼对的词攒 0.3 份'); renderFood(true); return false; }
+    if (!f || foodLeft() < 1) { toast('狗粮不够 1 份啦 🥣 去下面背单词，第一次就拼对的词攒 1 份'); renderFood(true); return false; }
     f.used++; gsave(); renderFood(true); return true;
   }
   function refundFood() { var f = foodState(); if (f && f.used > 0) { f.used--; gsave(); renderFood(); } }
@@ -2752,15 +2752,15 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     });
   }
   /* the new rules, explained once (remembered in her progress, so a second phone does not ask again) */
-  var RULES_V = 1;
+  var RULES_V = 2;   // 2: a word now earns a whole portion
   function showRules() {
     if ((gs.rulesV || 0) >= RULES_V) return false;
     modal.hidden = false;
     modal.innerHTML = '<div class="card-w rules"><span class="rar" style="--c:linear-gradient(135deg,#7fd3a8,#5b8def)">📢 吉祥小屋的新规则</span>' +
       '<ol class="rules-l">' +
       '<li><b>喂吉祥和小aki 要用狗粮</b> 🥣<br>喂一次用 1 份，吃饱度 +60</li>' +
-      '<li><b>狗粮靠背单词攒</b> 🔤<br>每个词<b>第一次就拼对</b> +0.3 份，错过一次再拼对就不算啦</li>' +
-      '<li><b>白天饿得快，晚上饿得慢</b> ☀️🌙<br>两只一天大约要吃 10 份，差不多要拼对 34 个词</li>' +
+      '<li><b>狗粮靠背单词攒</b> 🔤<br>每个词<b>第一次就拼对</b> +1 份，错过一次再拼对就不算啦</li>' +
+      '<li><b>白天饿得快，晚上饿得慢</b> ☀️🌙<br>两只一天大约要吃 10 份，<b>每天拼对 10 个词左右就够啦</b></li>' +
       '<li><b>一天拼对 50 个词，送 1 个爱心币</b> 💗<br>一组拿到 70 分也照样送 1 个</li>' +
       '<li><b>林谋乐也在背单词</b> 💪<br>他攒的狗粮会送给你，下面还有你们俩的排行榜 🏆</li>' +
       '<li>接零食下线啦 👋</li></ol>' +
