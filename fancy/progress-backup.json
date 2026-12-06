@@ -1,16 +1,16 @@
 {
   "pet": {
-    "hunger": 0,
-    "hungerAt": 1796472072185,
-    "mood": 0,
-    "akiHunger": 0,
-    "fed": 311,
-    "pet": 6682,
+    "hunger": 93.17497888888889,
+    "hungerAt": 1796508026737,
+    "mood": 99,
+    "akiHunger": 93.18169388888889,
+    "fed": 317,
+    "pet": 7025,
     "hit": 28,
-    "akiFed": 78
+    "akiFed": 86
   },
   "gacha": {
-    "earned": 223,
+    "earned": 228,
     "spent": 220,
     "got": [
       0,
@@ -38,13 +38,13 @@
     "lastDay": "2026-12-05",
     "voucher": null,
     "match": {
-      "lv": 48
+      "lv": 49
     },
     "memo": {
       "best": {
-        "easy": 9,
         "hard": 20,
-        "mid": 14
+        "mid": 14,
+        "easy": 9
       }
     },
     "catch": {
@@ -54,32 +54,59 @@
       "got": 0.3,
       "used": 0
     },
-    "rulesV": 1,
+    "rulesV": 3,
     "spell": {
-      "best": 0,
-      "words": 0,
+      "best": 80,
+      "words": 9,
+      "read": [
+        "s2-05"
+      ],
       "wrong": {
-        "satisfy": {
-          "at": 1796472051397,
+        "coverage": {
+          "at": 1796472172084,
           "n": 1
         },
         "pessimistic": {
           "at": 1796472033236,
           "n": 1
         },
+        "unprecedented": {
+          "at": 1796472023336,
+          "n": 1
+        },
+        "torture": {
+          "at": 1796472079530,
+          "n": 1
+        },
+        "retirement": {
+          "at": 1796472092100,
+          "n": 1
+        },
+        "satisfy": {
+          "at": 1796472051397,
+          "n": 1
+        },
+        "schedule": {
+          "at": 1796479246900,
+          "n": 1
+        },
         "harmonious": {
           "at": 1796472012868,
           "n": 1
         },
-        "unprecedented": {
-          "at": 1796472023336,
+        "majestic": {
+          "at": 1796472157481,
+          "n": 1
+        },
+        "inequality": {
+          "at": 1796472133942,
           "n": 1
         }
       },
       "days": {
         "2026-12-05": {
-          "right": 1,
-          "wrong": 4,
+          "right": 8,
+          "wrong": 10,
           "coin": 0
         }
       }
@@ -96,9 +123,9 @@
       ]
     }
   },
-  "updatedAt": 1796472073196,
+  "updatedAt": 1796508026737,
   "life": {
-    "xp": 912,
+    "xp": 1011,
     "xpDay": "2026-12-29",
     "xpToday": 5,
     "diary": {
@@ -541,7 +568,15 @@
         "advent": 1,
         "catch": 2,
         "visit": 1,
-        "wx": 52
+        "wx": 52,
+        "ball": 1,
+        "fed": 14,
+        "hug": 3,
+        "lv": 9,
+        "m3": 1,
+        "memo": 1,
+        "pet": 343,
+        "spell": 3
       },
       "2026-12-29": {
         "lv": 7,
