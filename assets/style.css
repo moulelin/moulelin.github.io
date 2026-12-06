@@ -106,6 +106,9 @@ img { max-width: 100%; height: auto; }
 .pub .title { font-weight: 600; line-height: 1.45; margin: 0 0 3px; }
 .pub .authors { color: var(--muted); font-size: 14.5px; margin: 0 0 1px; }
 .pub .authors b { color: var(--text); font-weight: 600; }
+.pub .authors sup { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: 1px; }
+.cofirst { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 9px; vertical-align: 1px; white-space: nowrap; }
+.pub .eq { color: var(--faint); font-size: 12.5px; margin: 0 0 1px; }
 .pub .where { color: var(--faint); font-size: 14px; font-style: italic; margin: 0; }
 
 /* timeline lists */
