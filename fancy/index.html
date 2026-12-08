@@ -547,6 +547,8 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px
 .ct-dog.walking .leg.a { animation: legA .3s ease-in-out infinite alternate; }
 .ct-dog.walking .leg.b { animation: legB .3s ease-in-out infinite alternate; }
 .ct-dog.hurt .dog { filter: drop-shadow(0 0 10px #ff4d6d) saturate(.6); }
+.ct-dog.glad .dog { filter: drop-shadow(0 0 10px #5fd08a); }
+.ct-it.heal { filter: drop-shadow(0 0 6px rgba(255,90,120,.9)); }
 .ct-it { position: absolute; left: 0; top: 0; font-size: 30px; line-height: 1; z-index: 1; pointer-events: none; will-change: transform; }
 .ct-pop { position: absolute; z-index: 3; font-size: 17px; color: var(--pink); pointer-events: none; animation: ctPop .8s ease-out forwards; white-space: nowrap; }
 .ct-pop.bad { color: #e0465f; }
@@ -1553,7 +1555,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   <div class="ct">
     <div class="ct-hud"><span>得分 <b id="ctScore">0</b></span><span id="ctLives">❤️❤️❤️</span><span>最高 <b id="ctBest">-</b></span></div>
     <div class="ct-field" id="ctField"><div class="ct-dog" id="ctDog"><div class="ct-flip" id="ctFlip"></div></div><div class="m3-over" id="ctOver"></div></div>
-    <p class="hint">🍖🦴🍓 +10 · 🍣🧋🍰 +20 · 💗 +50 · 🧅🍫 狗狗不能吃，碰到会丢一颗心<br>吉祥跑得没那么快，要提前去等 · 越到后面掉得越快、坏东西越多 · 每天第一次拿到 500 分送 1 个爱心币</p>
+    <p class="hint">🍖🦴🍓 +10 · 🍣🧋🍰 +20 · 💗 +50 · 🩹 血包，接到回一颗心 · 🧅🍫 狗狗不能吃，碰到会丢一颗心<br>吉祥跑得没那么快，要提前去等 · 越到后面掉得越快、坏东西越多 · 每天第一次拿到 500 分送 1 个爱心币</p>
   </div>
 </section>
 
@@ -3941,8 +3943,9 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     requestAnimationFrame(ctLoop);
   }
   function ctSpawn() {
-    var bad = Math.random() < Math.min(0.45, 0.22 + ct.t * 0.006), heart = !bad && Math.random() < 0.05, g;
+    var bad = Math.random() < Math.min(0.45, 0.22 + ct.t * 0.006), heal = !bad && ct.lives < 3 && Math.random() < 0.07, heart = !bad && !heal && Math.random() < 0.05, g;
     if (bad) g = [pick(CT_BAD), 0];
+    else if (heal) g = ['🩹', 0];   // a health pack: only falls when a heart is missing
     else if (heart) g = ['💗', 50];
     else {
       var tot = CT_GOOD.reduce(function (a, x) { return a + x[2]; }, 0), r = Math.random() * tot;
@@ -3953,7 +3956,8 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
     el.className = 'ct-it'; el.textContent = g[0];
     ctField.appendChild(el);
     var v = Math.min(580, 210 + ct.t * 9) * (0.85 + Math.random() * 0.3) * (bad ? 1.15 : 1);   // onions and chocolate drop a bit faster
-    ct.items.push({ el: el, x: 20 + Math.random() * (ct.W - 40), y: -34, v: v, pts: g[1], bad: bad });
+    if (heal) el.classList.add('heal');
+    ct.items.push({ el: el, x: 20 + Math.random() * (ct.W - 40), y: -34, v: v, pts: g[1], bad: bad, heal: heal });
   }
   function ctPop(x, y, text, bad) {
     var el = document.createElement('span');
@@ -3982,6 +3986,9 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
           ct.lives--; ctPop(it.x, mouth - 10, '呜… 💔', true);
           ctDog.classList.add('hurt'); setTimeout(function () { ctDog.classList.remove('hurt'); }, 500);
           if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+        } else if (it.heal) {
+          if (ct.lives < 3) { ct.lives++; ctPop(it.x, mouth - 10, '回血 ❤️'); } else { ct.score += 30; ctPop(it.x, mouth - 10, '+30'); }
+          ctDog.classList.add('glad'); setTimeout(function () { ctDog.classList.remove('glad'); }, 500);
         } else { ct.score += it.pts; ctPop(it.x, mouth - 10, '+' + it.pts); }
         ctHud();
         return false;
@@ -4025,7 +4032,7 @@ h2 { font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
   $('#ctOver').addEventListener('click', function (e) { if (e.target.closest('[data-go]')) ctStart(); });
   window.addEventListener('resize', function () { if (!ct.on) return; ct.W = ctField.clientWidth; ct.H = ctField.clientHeight; });
   ct.x = ctField.clientWidth / 2 || 160; ctDress(); ctPlace(); ctHud();
-  ctMenu('<div><p class="m3-big">吉祥接零食</p><p>按住吉祥左右拖，帮它接住好吃的</p><p>碰到 🧅🍫 会丢一颗心，三颗心丢完就结束</p>' +
+  ctMenu('<div><p class="m3-big">吉祥接零食</p><p>按住吉祥左右拖，帮它接住好吃的</p><p>碰到 🧅🍫 会丢一颗心，接到 🩹 血包能回一颗</p>' +
     '<button type="button" class="spin-btn" data-go>开始 ▶</button></div>');
 
   /* ---------- 背单词排行榜: this page's player against the other one ---------- */
