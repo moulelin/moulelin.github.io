@@ -1,17 +1,17 @@
 {
   "pet": {
-    "hunger": 99.48653388888887,
-    "hungerAt": 1796839287246,
-    "mood": 95,
-    "akiHunger": 99.95247555555555,
-    "fed": 334,
-    "pet": 7278,
+    "hunger": 99.88451333333333,
+    "hungerAt": 1797004595566,
+    "mood": 99,
+    "akiHunger": 99.8914975,
+    "fed": 343,
+    "pet": 8037,
     "hit": 28,
-    "akiFed": 102
+    "akiFed": 112
   },
   "gacha": {
-    "earned": 250,
-    "spent": 250,
+    "earned": 261,
+    "spent": 260,
     "got": [
       0,
       1,
@@ -35,17 +35,18 @@
       22,
       23,
       24,
-      25
+      25,
+      26
     ],
-    "lastDay": "2026-12-09",
+    "lastDay": "2026-12-11",
     "voucher": null,
     "match": {
-      "lv": 53
+      "lv": 55
     },
     "memo": {
       "best": {
-        "mid": 14,
         "easy": 9,
+        "mid": 14,
         "hard": 20
       }
     },
@@ -59,53 +60,71 @@
     "rulesV": 3,
     "spell": {
       "best": 80,
-      "words": 9,
+      "words": 16,
       "read": [
+        "s1-01",
         "s2-05"
       ],
       "wrong": {
-        "torture": {
-          "at": 1796472079530,
-          "n": 1
+        "retirement": {
+          "at": 1796944501785,
+          "n": 2
         },
-        "unprecedented": {
-          "at": 1796472023336,
+        "torture": {
+          "at": 1796944609822,
+          "n": 0
+        },
+        "satisfy": {
+          "at": 1796944532310,
+          "n": 0
+        },
+        "spectacular": {
+          "at": 1796944225391,
           "n": 1
         },
         "majestic": {
-          "at": 1796472157481,
-          "n": 1
+          "at": 1796944455944,
+          "n": 2
         },
-        "inequality": {
-          "at": 1796472133942,
-          "n": 1
+        "unprecedented": {
+          "at": 1796944582868,
+          "n": 0
+        },
+        "rainfall": {
+          "at": 1796944475864,
+          "n": 2
+        },
+        "coincidence": {
+          "at": 1796944592970,
+          "n": 0
         },
         "coverage": {
           "at": 1796472172084,
-          "n": 1
-        },
-        "schedule": {
-          "at": 1796479246900,
-          "n": 1
-        },
-        "satisfy": {
-          "at": 1796472051397,
           "n": 1
         },
         "harmonious": {
           "at": 1796472012868,
           "n": 1
         },
+        "schedule": {
+          "at": 1796944412619,
+          "n": 2
+        },
+        "inequality": {
+          "at": 1796944654566,
+          "n": 2
+        },
         "pessimistic": {
           "at": 1796472033236,
-          "n": 1
-        },
-        "retirement": {
-          "at": 1796472092100,
           "n": 1
         }
       },
       "days": {
+        "2026-12-10": {
+          "right": 9,
+          "wrong": 8,
+          "coin": 0
+        },
         "2026-12-05": {
           "right": 8,
           "wrong": 10,
@@ -125,13 +144,15 @@
         6,
         7,
         8,
-        9
+        9,
+        10,
+        11
       ]
     }
   },
-  "updatedAt": 1796839287246,
+  "updatedAt": 1797004595567,
   "life": {
-    "xp": 1222,
+    "xp": 1391,
     "xpDay": "2026-12-29",
     "xpToday": 5,
     "diary": {
@@ -640,13 +661,40 @@
         ],
         "m3": 1,
         "memo": 1
+      },
+      "2026-12-10": {
+        "advent": 1,
+        "ball": 1,
+        "catch": 1,
+        "fed": 8,
+        "hug": 2,
+        "m3": 1,
+        "memo": 1,
+        "pet": 174,
+        "spell": 2,
+        "visit": 1,
+        "wx": 4
+      },
+      "2026-12-11": {
+        "advent": 1,
+        "fed": 11,
+        "got": [
+          26
+        ],
+        "hug": 3,
+        "letter": 1,
+        "lv": 10,
+        "m3": 1,
+        "pet": 585,
+        "visit": 1,
+        "wx": 4
       }
     },
     "wear": {
       "back": "cape",
-      "head": "straw",
+      "head": "crown",
       "neck": "scarf"
     },
-    "wearAt": 1796740407993
+    "wearAt": 1796952618374
   }
 }
