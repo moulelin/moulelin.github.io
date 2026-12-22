@@ -1,16 +1,16 @@
 {
   "pet": {
-    "hunger": 99.4234083333334,
-    "hungerAt": 1797805517436,
-    "mood": 71,
-    "akiHunger": 99.42516166666674,
+    "hunger": 0,
+    "hungerAt": 1797858650181,
+    "mood": 0,
+    "akiHunger": 0,
     "fed": 367,
     "pet": 8495,
     "hit": 29,
     "akiFed": 140
   },
   "gacha": {
-    "earned": 300,
+    "earned": 301,
     "spent": 300,
     "got": [
       0,
@@ -40,7 +40,7 @@
       25,
       26
     ],
-    "lastDay": "2026-12-20",
+    "lastDay": "2026-12-21",
     "voucher": null,
     "match": {
       "lv": 62
@@ -48,8 +48,8 @@
     "memo": {
       "best": {
         "mid": 14,
-        "hard": 20,
-        "easy": 9
+        "easy": 9,
+        "hard": 20
       }
     },
     "catch": {
@@ -68,33 +68,33 @@
         "s2-05"
       ],
       "wrong": {
-        "pessimistic": {
-          "at": 1796472033236,
+        "spectacular": {
+          "at": 1796944225391,
+          "n": 1
+        },
+        "coverage": {
+          "at": 1796472172084,
           "n": 1
         },
         "rainfall": {
           "at": 1796944475864,
           "n": 2
         },
-        "coverage": {
-          "at": 1796472172084,
+        "harmonious": {
+          "at": 1796472012868,
           "n": 1
-        },
-        "retirement": {
-          "at": 1796944501785,
-          "n": 2
         },
         "schedule": {
           "at": 1796944412619,
           "n": 2
         },
-        "satisfy": {
-          "at": 1796944532310,
-          "n": 0
-        },
-        "spectacular": {
-          "at": 1796944225391,
+        "pessimistic": {
+          "at": 1796472033236,
           "n": 1
+        },
+        "retirement": {
+          "at": 1796944501785,
+          "n": 2
         },
         "coincidence": {
           "at": 1796944592970,
@@ -104,21 +104,21 @@
           "at": 1796944654566,
           "n": 2
         },
+        "majestic": {
+          "at": 1796944455944,
+          "n": 2
+        },
         "torture": {
           "at": 1796944609822,
+          "n": 0
+        },
+        "satisfy": {
+          "at": 1796944532310,
           "n": 0
         },
         "unprecedented": {
           "at": 1796944582868,
           "n": 0
-        },
-        "harmonious": {
-          "at": 1796472012868,
-          "n": 1
-        },
-        "majestic": {
-          "at": 1796944455944,
-          "n": 2
         }
       },
       "days": {
@@ -161,9 +161,9 @@
       ]
     }
   },
-  "updatedAt": 1797805517497,
+  "updatedAt": 1797858650181,
   "life": {
-    "xp": 1752,
+    "xp": 1757,
     "xpDay": "2026-12-29",
     "xpToday": 5,
     "diary": {
@@ -793,6 +793,10 @@
         "pet": 53,
         "visit": 1,
         "wx": 3
+      },
+      "2026-12-21": {
+        "visit": 1,
+        "wx": 4
       }
     },
     "wear": {
