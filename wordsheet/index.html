@@ -127,6 +127,7 @@ p.no{text-decoration:line-through;text-decoration-color:var(--p1);text-decoratio
 .acts{display:flex;gap:10px}
 .nextBtn,.acts .btn{height:52px;font-size:17px}
 .nextBtn{flex:1}
+.clip{margin-top:16px}.clip .btn{height:40px;font-size:15px}.clipSlot{min-height:240px;margin-bottom:6px}.clipMsg{margin:8px 0 0;font-size:13.5px;color:var(--ink-2)}.clipMsg:empty{display:none}
 .knowBtn{display:block;width:100%;margin-top:12px}
 .row.open .knowBtn{display:none}
 
@@ -463,6 +464,7 @@ function rowEl(it) {
   head.append(w, c);
   left.append(pic, head);
   if (it.p) left.append(phon(it.p));                // 音标：紧跟在单词下面，重读音节同样标出
+  left.append(clipBox(it.w));
 
   const right = el('div', 'right');
   const cover = el('button', 'cover', n ? '不认识，看释义、例句、语法和冠词' : '不认识，看释义');
@@ -577,6 +579,44 @@ function setStarLabel(btn, inbook) {
 function counts(all) {
   $('nAll').textContent = all.length;
   $('nBook').textContent = all.filter(it => state.book.has(key(it.w))).length;
+}
+
+/* ---------- 真人视频：YouGlish 官方嵌入组件，点了才加载，就在当前页播放 ---------- */
+let ygReady = null, ygSeq = 0;
+function loadYG() {
+  return ygReady ||= new Promise((ok, no) => {
+    window.onYouglishAPIReady = ok;
+    const s = document.createElement('script');
+    s.src = 'https://youglish.com/public/emb/widget.js'; s.async = true;
+    s.onerror = no; setTimeout(no, 12000);
+    document.head.append(s);
+  }).catch(() => { ygReady = null; throw 0; });
+}
+function clipBox(word) {
+  const box = el('div', 'clip'), go = el('button', 'btn', '▶ 看真人在视频里说这个词'), msg = el('p', 'clipMsg');
+  go.type = 'button'; msg.setAttribute('role', 'status');
+  go.onclick = async () => {
+    go.disabled = true; msg.textContent = '正在找视频…';
+    if (current) { try { current.pause(); } catch (e) {} }
+    try { await loadYG(); } catch (e) {
+      msg.textContent = '视频加载不了。Claude 在线版不允许放外部视频，请用 GitHub 页面或电脑上的本地版；也可能是网络不通。';
+      go.disabled = false; return;
+    }
+    if (!box.isConnected) return;
+    const id = 'yg' + (++ygSeq), slot = el('div', 'clipSlot'), ref = document.querySelector('meta[name=referrer]'); slot.id = id;
+    const old = ref.content; ref.content = 'strict-origin-when-cross-origin';     // 视频网站要知道是哪个网页在嵌入；加载完恢复
+    let done = false;
+    const end = t => { if (done) return; done = true; ref.content = old; msg.textContent = t; };
+    box.insertBefore(slot, msg); go.hidden = true; setTimeout(() => box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 1500);
+    const w = new YG.Widget(id, { width: Math.max(280, Math.floor(box.clientWidth)), components: 8 + 16 + 64, captionSize: 22, events: {
+      onFetchDone: e => { if (e.totalResult) end('共 ' + e.totalResult + ' 段，点视频下面的按钮换下一段。来自 YouGlish.com（YouTube 视频）'); else { end('没有找到说这个词的视频。'); slot.remove(); } },
+      onError: () => { end('视频没有放出来，可能是今天的免费次数用完了，或者网络不通。'); slot.remove(); go.hidden = false; go.disabled = false; }
+    } });
+    w.fetch(word, 'english');
+    setTimeout(() => end('视频还没出来的话，可能是网络慢，或者今天的免费次数用完了。'), 15000);
+  };
+  box.append(go, msg);
+  return box;
 }
 
 function render() {
@@ -772,6 +812,7 @@ function browserSpeak(word) {
 grid.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.closest('.clip')) return;                       // 视频按钮自己处理，不动生词本
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
   if (!it) return;
   if (b.classList.contains('nextBtn')) {
