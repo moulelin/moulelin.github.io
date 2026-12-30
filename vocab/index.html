@@ -1,0 +1,3563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>生词本</title>
+<meta name="claude:search" content="满屏多列的英语单词表，每页 500 个词，含学术写作、雅思话题、演讲汇报和闲聊短语。左边是英文，点击发音；右边的中文释义默认遮住，点击显示并把这个词收进生词本。可以按分类筛选、搜索、乱序，也可以添加自己的单词。A dense multi-column English vocabulary sheet with hidden Chinese meanings and a personal word notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one screen. Slim toolbar, then a sheet of 500 word | covered-meaning rows flowing down as many columns as fit, then a slim status bar. */
+  --bg:#e9edf2; --paper:#fbfcfd; --ink:#16202b; --ink-2:#506070; --line:#d3dae2; --line-soft:#e8ecf1;
+  --mask:#dde4ec; --mask-h:#c9d3de; --hover:#f1f4f8;
+  --accent:#1d4fd7; --accent-soft:#e3eafc; --on-accent:#ffffff; --star:#d08a00; --hl:#fff0b3;
+  --serif:"Source Serif 4",Georgia,"Songti SC","Noto Serif SC",serif;
+  --sans:"IBM Plex Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
+  --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --hl:#4a4116;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
+  --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --hl:#4a4116;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 14px;border-bottom:1px solid var(--line)}
+h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--paper)}
+.seg button{height:26px;padding:0 11px;border:0;background:none;font-size:13px;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg b{font-weight:500;font-variant-numeric:tabular-nums;opacity:.72;margin-left:5px}
+.field,.btn{height:28px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:13px/1 var(--sans)}
+.btn:hover{border-color:var(--mask-h)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+#cat{max-width:190px}
+#q{flex:1 1 130px;min-width:110px;max-width:210px}
+.gap{flex:1 1 0}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* sheet */
+#sheet{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--paper)}
+#sheet.scroll{overflow-y:auto}
+#grid{display:grid;grid-auto-flow:column;justify-content:start;--fs:12px;font-size:var(--fs)}
+.row{display:grid;grid-template-columns:minmax(40%,max-content) minmax(0,1fr) 1.2em;align-items:center;column-gap:.4em;min-width:0;min-height:0;overflow:hidden;padding:0 .3em 0 .55em;border-right:1px solid var(--line);border-bottom:1px solid var(--line-soft)}
+.row :focus-visible{outline-offset:-2px}
+.row:hover{background:var(--hover)}
+.row.playing{background:var(--hl)}
+.w,.m{display:block;min-width:0;border:0;background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{padding:0;font:500 1em/1.3 var(--serif)}
+.w:hover{color:var(--accent)}
+#grid.all .row.inbook .w{color:var(--accent)}
+.m{height:1.35em;line-height:1.35em;padding:0 .35em;border-radius:.25em;background:var(--mask);font-size:.9em;color:var(--ink-2);text-overflow:clip}
+.m:hover{background:var(--mask-h)}
+.m span{visibility:hidden}
+.row.open .m{position:relative;z-index:1;overflow:visible;background:none;padding-left:0}
+.row.open .m span{visibility:visible;background:var(--paper);padding-right:.35em;border-radius:.2em}
+.k{width:1.2em;height:1.3em;padding:0;border:0;background:none;color:var(--line);font-size:.95em;line-height:1}
+.k:hover{color:var(--star)}
+.row.inbook .k{color:var(--star)}
+#empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-2)}
+
+/* phone: taller rows, bigger tap targets */
+#grid.touch .row{grid-template-columns:minmax(40%,max-content) minmax(0,1fr) 2.2em;padding:0 .2em 0 .8em}
+#grid.touch .w{align-self:stretch;line-height:var(--rowh)}
+#grid.touch .m{height:calc(var(--rowh) - 12px);line-height:calc(var(--rowh) - 12px)}
+#grid.touch .k{width:2.2em;height:var(--rowh);font-size:1.15em}
+
+/* status bar */
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:5px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.foot .warn{color:var(--ink);background:var(--hl);padding:1px 7px;border-radius:4px}
+.pager{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.pager button{width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:15px;line-height:1}
+.pager button:disabled{opacity:.35;cursor:default}
+
+@media (max-width:760px){
+  .bar{padding:6px 10px;gap:6px}
+  h1{font-size:17px;margin-right:2px}
+  .gap{display:none}
+  .seg button{height:32px}
+  .field{height:34px;font-size:16px}
+  #cat,#q{flex:1 1 40%;min-width:0;max-width:none}
+  .tools{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none}
+  .tools::-webkit-scrollbar{display:none}
+  .tools .btn{flex:none;height:32px}
+  #fit{display:none}
+  .foot{padding:6px 10px}
+  .foot .hint{display:none}
+  .pager{width:100%;justify-content:space-between}
+  .pager button{width:48px;height:32px}
+}
+
+/* add-word dialog */
+dialog{width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,24,.45)}
+dialog h2{margin:0 0 14px;font:600 17px/1.2 var(--serif);text-wrap:balance}
+dialog label{display:grid;gap:4px;margin-bottom:10px;font-size:12px;color:var(--ink-2)}
+dialog .field{width:100%;height:34px;font-size:14px}
+#addMsg{min-height:18px;margin:0 0 10px;font-size:12px;color:var(--accent)}
+.actions{display:flex;gap:8px}
+#customList{margin-top:14px;display:grid;gap:4px;font-size:13px}
+#customList div{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line-soft)}
+#customList span{flex:1;min-width:0;overflow-wrap:anywhere}
+#customList button{border:0;background:none;color:var(--ink-2);font-size:12px;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>生词本</h1>
+  <div class="seg" role="group" aria-label="显示哪些单词">
+    <button type="button" data-view="all" aria-pressed="true">全部<b id="nAll">0</b></button>
+    <button type="button" data-view="book" aria-pressed="false">生词本<b id="nBook">0</b></button>
+  </div>
+  <select id="cat" class="field" aria-label="分类"></select>
+  <input id="q" class="field" type="search" placeholder="搜索单词或释义" aria-label="搜索单词或释义" autocomplete="off">
+  <span class="gap"></span>
+  <div class="tools">
+    <button type="button" class="btn" id="revealAll" aria-pressed="false">显示全部释义</button>
+    <button type="button" class="btn" id="shuffle" aria-pressed="false">乱序</button>
+    <button type="button" class="btn" id="accent" title="切换美音 / 英音">美音</button>
+    <button type="button" class="btn" id="synth" aria-pressed="false" hidden title="录音放不了时，用电脑合成的语音读">合成语音</button>
+    <button type="button" class="btn" id="fit" aria-pressed="true" title="一屏放下整页 500 个词">满屏</button>
+    <button type="button" class="btn" id="smaller" title="字小一点">A−</button>
+    <button type="button" class="btn" id="larger" title="字大一点，页面改为上下滚动">A+</button>
+    <button type="button" class="btn primary" id="addBtn">+ 添加单词</button>
+    <claude-share></claude-share>
+  </div>
+</header>
+
+<main id="sheet">
+  <div id="grid"></div>
+  <div id="empty"></div>
+</main>
+
+<footer class="foot">
+  <span class="hint">点单词发音 · 点灰条看释义并收进生词本 · 点 ★ 移出</span>
+  <span id="audioState">发音：有道词典</span>
+  <span id="syncState">生词本保存在这个浏览器里</span>
+  <span class="gap"></span>
+  <div class="pager">
+    <span id="pageInfo"></span>
+    <button type="button" id="prev" aria-label="上一页" title="上一页（←）">‹</button>
+    <button type="button" id="next" aria-label="下一页" title="下一页（→）">›</button>
+  </div>
+</footer>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm">
+    <h2 id="addTitle">添加单词到生词本</h2>
+    <label>单词或短语<input id="newWord" class="field" required autocomplete="off" spellcheck="false"></label>
+    <label>中文释义（可留空）<input id="newMeaning" class="field" autocomplete="off"></label>
+    <p id="addMsg" role="status"></p>
+    <div class="actions">
+      <button type="submit" class="btn primary">加入生词本</button>
+      <button type="button" class="btn" id="addClose">关闭</button>
+    </div>
+  </form>
+  <div id="customList"></div>
+</dialog>
+
+<script>
+/* ---------- 词库：“# 分类” 开头是分类名，其余每行 “单词|释义” ---------- */
+const DATA = `# 论文写作
+elucidate|v. 阐明
+corroborate|v. 证实，佐证
+substantiate|v. 用证据证明
+delineate|v. 清晰描述
+ameliorate|v. 改善
+exacerbate|v. 加剧，恶化
+obviate|v. 使不必要
+preclude|v. 排除，妨碍
+underscore|v. 强调，凸显
+posit|v. 假定，提出
+conjecture|n./v. 猜想
+surmise|v. 推测
+ascertain|v. 查明，确定
+attest|v. 证明，表明
+circumvent|v. 规避，绕过
+culminate|v. 达到顶点
+dovetail|v. 吻合，衔接
+encapsulate|v. 概括，浓缩
+entail|v. 必然伴随
+epitomize|v. 是…的典范
+exemplify|v. 例证
+extrapolate|v. 外推，推断
+hinge on|v. 取决于
+necessitate|v. 使成为必要
+pinpoint|v. 精确指出
+reconcile|v. 调和，使一致
+scrutinize|v. 仔细审查
+stem from|v. 源于
+supersede|v. 取代
+underpin|v. 构成…的基础
+warrant|v. 使有必要
+notwithstanding|prep. 尽管
+albeit|conj. 尽管
+henceforth|adv. 从此以后
+hitherto|adv. 迄今
+thereby|adv. 由此，从而
+insofar as|conj. 在…范围内
+vis-à-vis|prep. 相对于
+a priori|adj. 先验的
+ostensibly|adv. 表面上
+arguably|adv. 可以说
+conversely|adv. 相反地
+tantamount|adj. 等同于
+germane|adj. 密切相关的
+salient|adj. 显著的
+cogent|adj. 有说服力的
+succinct|adj. 简洁的
+terse|adj. 简短生硬的
+commensurate|adj. 相称的
+concomitant|adj. 伴随的
+disparate|adj. 迥然不同的
+nascent|adj. 新兴的
+seminal|adj. 开创性的
+burgeoning|adj. 迅速发展的
+ubiquitous|adj. 无处不在的
+tenable|adj. 站得住脚的
+# 审稿与答辩
+rebut|v. 反驳
+refute|v. 驳斥
+concede|v. 承认，让步
+acquiesce|v. 默许
+caveat|n. 附加说明
+tenuous|adj. 牵强的
+spurious|adj. 虚假的
+specious|adj. 似是而非的
+perfunctory|adj. 敷衍的
+cursory|adj. 草率粗略的
+meticulous|adj. 一丝不苟的
+painstaking|adj. 煞费苦心的
+exhaustive|adj. 详尽的
+anecdotal|adj. 轶事性的
+underwhelming|adj. 平平无奇的
+overstate|v. 夸大
+overclaim|v. 过度宣称
+downplay|v. 淡化
+gloss over|v. 一带而过
+nitpick|v. 吹毛求疵
+quibble|n./v. 小争议
+misconstrue|v. 误解
+conflate|v. 混为一谈
+equivocal|adj. 模棱两可的
+unequivocal|adj. 明确的
+ambivalent|adj. 态度矛盾的
+lukewarm|adj. 冷淡的
+scathing|adj. 尖刻的
+dismissive|adj. 不屑的
+contentious|adj. 有争议的
+moot|adj. 无实际意义的
+redress|v. 纠正，补救
+rectify|v. 纠正
+reiterate|v. 重申
+plagiarism|n. 剽窃
+verbatim|adv. 逐字地
+adjudicate|v. 裁决
+impartial|adj. 公正的
+recuse|v. 回避
+leniency|n. 宽大处理
+stringent|adj. 严格的
+shortcoming|n. 缺点
+oversight|n. 疏忽；监督
+vindicate|v. 证明…正确
+grievance|n. 不满，申诉
+candid|adj. 坦率的
+courteous|adj. 有礼貌的
+begrudgingly|adv. 勉强地
+# 科研表达
+idiosyncratic|adj. 特有的
+parsimonious|adj. 简约的
+brittle|adj. 脆弱的
+myopic|adj. 短视的
+vacuous|adj. 空洞的
+pathological|adj. 反常的
+degenerate|adj. 退化的
+ad hoc|adj. 临时特设的
+unwieldy|adj. 笨重难用的
+cumbersome|adj. 繁琐的
+convoluted|adj. 错综复杂的
+opaque|adj. 不透明的
+amenable|adj. 适合于
+tangential|adj. 离题的
+tantalizing|adj. 诱人的
+serendipity|n. 意外发现
+pitfall|n. 陷阱，隐患
+panacea|n. 万能药
+silver bullet|n. 灵丹妙药
+crux|n. 关键，症结
+gist|n. 要点，主旨
+tenet|n. 信条，原则
+premise|n. 前提
+corollary|n. 推论
+dichotomy|n. 二分，对立
+discrepancy|n. 差异
+paucity|n. 缺乏
+plethora|n. 过多，大量
+myriad|n./adj. 无数
+confound|v. 使混淆
+obfuscate|v. 使模糊难懂
+unravel|v. 解开，阐明
+elicit|v. 引出，诱发
+entrench|v. 使根深蒂固
+hamper|v. 妨碍
+impede|v. 阻碍
+stifle|v. 扼杀，抑制
+curtail|v. 削减
+bolster|v. 加强，支持
+harness|v. 利用
+galvanize|v. 激发
+proliferate|v. 激增
+plateau|v./n. 停滞期
+stagnate|v. 停滞
+oscillate|v. 振荡，摇摆
+erratic|adj. 不稳定的
+sporadic|adj. 零星的
+pervasive|adj. 普遍存在的
+rampant|adj. 泛滥的
+negligible|adj. 可忽略的
+staggering|adj. 惊人的
+stark|adj. 鲜明的
+nuanced|adj. 细致入微的
+holistic|adj. 整体的
+granular|adj. 细粒度的
+rudimentary|adj. 初步的
+contrived|adj. 人为做作的
+uncharted|adj. 未探索的
+# 学术生涯与求职
+tenure|n. 终身教职
+sabbatical|n. 学术休假
+stipend|n. 津贴
+bursary|n. 助学金
+fellowship|n. 研究员基金
+viva|n. 博士答辩
+examiner|n. 答辩评审人
+referee|n. 推荐人；审稿人
+testimonial|n. 推荐信
+accolade|n. 荣誉，嘉奖
+credential|n. 资历，证书
+vetting|n. 背景审查
+shortlist|v. 列入候选
+recruiter|n. 招聘人员
+onboarding|n. 入职培训
+probation|n. 试用期
+remuneration|n. 薪酬
+perk|n. 额外福利
+equity|n. 股权
+vesting|n. 股权归属
+relocation|n. 搬迁，调动
+headcount|n. 人员编制
+attrition|n. 人员流失
+redundancy|n. 裁员(英)
+furlough|n. 无薪休假
+secondment|n. 借调
+consortium|n. 联盟，联合体
+stakeholder|n. 利益相关者
+deliverable|n. 交付成果
+bandwidth|n. 精力，余力
+leverage|v. 利用
+synergy|n. 协同效应
+pivot|v. 转向，转型
+spearhead|v. 带头，牵头
+liaise|v. 联络
+delegate|v. 委派；n. 代表
+protégé|n. 门生
+alumni|n. 校友
+adjunct|n. 兼职教员
+emeritus|adj. 荣誉退休的
+provost|n. 教务长；TCD 校长
+chancellor|n. 名誉校长
+moonlight|v. 干副业
+non-compete|n. 竞业限制
+appraisal|n. 绩效评估
+counteroffer|n. 还价
+referral|n. 内推，转介
+elevator pitch|n. 电梯演讲
+track record|n. 过往业绩
+aptitude|n. 才能，资质
+acumen|n. 敏锐洞察力
+prowess|n. 高超技艺
+tenacity|n. 坚韧
+versatile|adj. 多才多艺的
+proactive|adj. 积极主动的
+seasoned|adj. 经验丰富的
+# 开会与出行
+itinerary|n. 行程
+layover|n. 中途停留
+carry-on|n. 随身行李
+carousel|n. 行李转盘
+turbulence|n. 气流颠簸
+jet lag|n. 时差反应
+red-eye|n. 红眼航班
+tarmac|n. 停机坪
+standby|n. 候补
+overbooked|adj. 超售的
+concierge|n. 礼宾员
+amenity|n. 便利设施
+complimentary|adj. 免费赠送的
+reimbursement|n. 报销
+per diem|n. 每日津贴
+honorarium|n. 酬金
+waiver|n. 减免
+voucher|n. 代金券
+gratuity|n. 小费
+keynote|n. 主旨演讲
+plenary|n. 全体大会
+spotlight|n. 亮点报告
+banquet|n. 宴会
+lanyard|n. 胸牌挂绳
+swag|n. 会议赠品
+mingle|v. 交际，攀谈
+moderator|n. 主持人
+symposium|n. 专题研讨会
+colloquium|n. 学术报告会
+attendee|n. 参会者
+detour|n. 绕道
+stroll|v. 漫步
+loonie|n. 一加元硬币
+toque|n. 毛线帽(加)
+parka|n. 派克大衣
+windchill|n. 风寒指数
+blizzard|n. 暴风雪
+sleet|n. 雨夹雪
+slush|n. 半融的雪泥
+frostbite|n. 冻伤
+# 爱尔兰生活
+tenancy|n. 租约，租期
+letting|n. 出租(英/爱)
+bedsit|n. 单间出租屋
+terraced|adj. 联排的
+semi-detached|adj. 半独立式的
+utility|n. 水电燃气
+boiler|n. 锅炉
+radiator|n. 暖气片
+immersion|n. 电热水器(爱)
+hob|n. 灶台
+hoover|v. 吸尘
+duvet|n. 羽绒被
+mould|n. 霉
+skip|n. 大型垃圾箱
+press|n. 橱柜(爱)
+jumper|n. 毛衣
+runners|n. 运动鞋(爱)
+trolley|n. 手推车
+till|n. 收银台
+quid|n. 一镑/一欧(口)
+fiver|n. 五元纸币
+fortnight|n. 两周
+craic|n. 乐子(爱)
+grand|adj. 还行(爱)
+gaff|n. 家，住处(爱)
+yoke|n. 那玩意儿(爱)
+deadly|adj. 超棒的(爱)
+knackered|adj. 累坏了
+banjaxed|adj. 坏掉了(爱)
+gobsmacked|adj. 目瞪口呆的
+dodgy|adj. 不靠谱的
+posh|adj. 高档的
+cheeky|adj. 厚脸皮的
+chuffed|adj. 开心的
+faff|v. 瞎忙活
+fancy|v. 想要，喜欢
+reckon|v. 认为，估计
+sorted|adj. 搞定了
+stout|n. 黑啤
+chipper|n. 炸鱼薯条店(爱)
+crisps|n. 薯片
+rasher|n. 培根片(爱)
+scone|n. 司康饼
+off-licence|n. 酒类专卖店
+chemist|n. 药店
+plaster|n. 创可贴
+drizzle|n. 毛毛雨
+overcast|adj. 阴天的
+gale|n. 大风
+roundabout|n. 环岛
+footpath|n. 人行道
+lorry|n. 卡车
+petrol|n. 汽油
+top up|v. 充值
+direct debit|n. 自动扣款
+payslip|n. 工资单
+surcharge|n. 附加费
+# 习语与口语
+ballpark|n. 大致范围
+rule of thumb|n. 经验法则
+low-hanging fruit|n. 容易摘的果子
+red herring|n. 障眼法
+touch base|v. 联系一下
+loop in|v. 拉进讨论
+circle back|v. 稍后再议
+heads-up|n. 提前通知
+rain check|n. 改天再约
+back burner|n. 暂时搁置
+boil down to|v. 归结为
+iron out|v. 解决细节问题
+flesh out|v. 充实，细化
+hash out|v. 讨论解决
+double down|v. 加倍坚持
+zero in on|v. 瞄准，聚焦
+pan out|v. 结果成功
+fall short|v. 未达到
+bite the bullet|v. 咬牙硬上
+cut corners|v. 偷工减料
+move the needle|v. 产生明显效果
+reinvent the wheel|v. 重复造轮子
+apples to oranges|无可比性
+silver lining|n. 一线希望
+catch-22|n. 两难困境
+on the fence|持观望态度
+up in the air|悬而未决
+in a nutshell|简而言之
+off the cuff|adj. 即兴的
+by and large|总的来说
+give or take|大约，上下浮动
+get the hang of|v. 掌握窍门
+devil's advocate|n. 唱反调的人
+nail down|v. 敲定
+pushback|n. 反对，阻力
+buy-in|n. 认可，支持
+takeaway|n. 要点；外卖
+no-brainer|n. 不用想的事
+deal-breaker|n. 无法接受的条件
+long shot|n. 希望渺茫的尝试
+last resort|n. 最后手段
+stopgap|n. 权宜之计
+workaround|n. 变通办法
+backlog|n. 积压的工作
+kudos|n. 称赞
+shout-out|n. 公开致谢
+nudge|v. 轻推，提醒
+swamped|adj. 忙不过来
+on the same page|意见一致
+bear with me|请稍等
+keep me posted|随时告诉我
+my two cents|我的浅见
+play it by ear|见机行事
+call it a day|今天到此为止
+jump the gun|操之过急
+miss the boat|错失良机
+# 高阶通用词
+conundrum|n. 难题
+quandary|n. 困境
+predicament|n. 窘境
+ramification|n. 后果
+repercussion|n. 负面影响
+impetus|n. 推动力
+deterrent|n. 威慑物
+hindrance|n. 障碍
+leeway|n. 回旋余地
+scrutiny|n. 仔细审查
+discourse|n. 论述，话语
+rhetoric|n. 修辞；空话
+dogma|n. 教条
+fallacy|n. 谬误
+misnomer|n. 用词不当
+euphemism|n. 委婉语
+complacent|adj. 自满的
+prudent|adj. 审慎的
+pragmatic|adj. 务实的
+adamant|adj. 坚决的
+inadvertent|adj. 无意的
+mundane|adj. 平凡乏味的
+tedious|adj. 冗长乏味的
+daunting|adj. 令人生畏的
+formidable|adj. 艰巨的
+arduous|adj. 艰辛的
+elusive|adj. 难以捉摸的
+fleeting|adj. 短暂的
+imminent|adj. 即将发生的
+viable|adj. 可行的
+lucrative|adj. 利润丰厚的
+detrimental|adj. 有害的
+benign|adj. 良性的
+innocuous|adj. 无害的
+ominous|adj. 不祥的
+superficial|adj. 肤浅的
+frivolous|adj. 轻率无聊的
+scrupulous|adj. 严谨正直的
+conscientious|adj. 认真负责的
+resourceful|adj. 足智多谋的
+shrewd|adj. 精明的
+astute|adj. 敏锐的
+gullible|adj. 易受骗的
+obstinate|adj. 固执的
+oblivious|adj. 未察觉的
+apprehensive|adj. 忧虑的
+exasperated|adj. 恼火的
+bewildered|adj. 困惑的
+baffle|v. 使困惑
+intrigue|v. 激起兴趣
+resonate|v. 引起共鸣
+endorse|v. 赞同，背书
+condone|v. 纵容
+deter|v. 阻止，威慑
+dissuade|v. 劝阻
+coerce|v. 强迫
+procrastinate|v. 拖延
+juggle|v. 同时应付
+grapple|v. 努力应对
+strive|v. 努力奋斗
+thrive|v. 茁壮成长
+dwindle|v. 逐渐减少
+plummet|v. 暴跌
+soar|v. 飙升
+relinquish|v. 放弃
+forfeit|v. 丧失
+forgo|v. 放弃
+squander|v. 浪费
+jeopardize|v. 危及
+undermine|v. 削弱，破坏
+thwart|v. 挫败，阻挠
+alleviate|v. 缓解
+foster|v. 培养，促进
+hone|v. 磨练
+streamline|v. 精简
+overhaul|v. 彻底改革
+revamp|v. 改造，翻新
+shelve|v. 搁置
+defer|v. 推迟
+expedite|v. 加快
+# 容易读错
+quay|n. 码头 (读 key)
+aisle|n. 过道 (s 不发音)
+queue|n./v. 排队
+colonel|n. 上校 (同 kernel)
+lieutenant|n. 中尉
+choir|n. 合唱团
+yacht|n. 游艇
+suite|n. 套房 (同 sweet)
+facade|n. 外表，门面
+debris|n. 碎片 (s 不发音)
+rendezvous|n. 约会，会合
+segue|v. 自然过渡
+awry|adj. 出岔子的
+hyperbole|n. 夸张
+epitome|n. 典型，缩影
+indict|v. 起诉 (c 不发音)
+mortgage|n. 按揭 (t 不发音)
+receipt|n. 收据 (p 不发音)
+subtle|adj. 微妙 (b 不发音)
+heir|n. 继承人 (h 不发音)
+gauge|v. 估计；n. 量规
+draught|n. 穿堂风；生啤
+plough|v./n. 犁
+borough|n. 自治市镇
+vehement|adj. 强烈的
+cache|n. 缓存 (同 cash)
+niche|n. 细分领域
+regime|n. 体制；区间
+epoch|n. 纪元，轮次
+pseudo|adj. 伪的
+asymptotic|adj. 渐近的
+# 演讲与汇报
+agenda|n. 议程
+outline|v. 概述；n. 提纲
+overview|n. 概览
+recap|v. 扼要重述
+preamble|n. 开场白
+digress|v. 离题
+digression|n. 题外话
+tangent|n. 岔开的话题
+aside|n. 题外话，旁白
+signpost|v. 预告下文
+handout|n. 讲义，资料
+delivery|n. 演讲的表达
+intonation|n. 语调
+enunciate|v. 清晰吐字
+pacing|n. 节奏把控
+filler word|n. 口头填充词
+stage fright|n. 怯场
+jitters|n. 紧张不安
+impromptu|adj. 即兴的
+ad-lib|v. 即兴发挥
+scripted|adj. 照稿念的
+engaging|adj. 吸引人的
+captivating|adj. 引人入迷的
+riveting|adj. 扣人心弦的
+lacklustre|adj. 平淡乏味的
+monotone|n. 单调的语调
+concise|adj. 简明的
+punchy|adj. 简洁有力的
+crisp|adj. 干脆利落的
+long-winded|adj. 冗长啰嗦的
+rambling|adj. 东拉西扯的
+podium|n. 讲台
+lectern|n. 讲桌
+clicker|n. 翻页器
+projector|n. 投影仪
+slide deck|n. 幻灯片
+bullet point|n. 要点
+teaser|n. 预告，引子
+hook|n. 吸引人的开头
+punchline|n. 点睛之句
+storyline|n. 叙事主线
+walkthrough|n. 逐步讲解
+dry run|n. 预演
+Q&A session|n. 问答环节
+heckle|v. 起哄打断
+applaud|v. 鼓掌
+standing ovation|n. 起立鼓掌
+kick off|v. 开始
+to kick things off|首先，开场
+without further ado|闲话少说
+by way of introduction|作为开场
+to set the scene|先交代背景
+to give some context|先讲点背景
+walk you through|带你过一遍
+let's dive into|我们深入看看
+zoom in on|聚焦到
+zoom out|拉回全局
+at a high level|从宏观上讲
+under the hood|在底层，内部
+the big picture|全局，大方向
+moving on to|接下来讲
+turning to|转到
+that brings me to|这就引出
+before I move on|在继续之前
+as a brief aside|顺带一提
+on a related note|说到相关的
+on that note|说到这里
+to put it simply|简单来说
+to put it differently|换个说法
+to illustrate|举例说明
+a case in point|一个恰当的例子
+to name a few|仅举几例
+and so forth|等等
+worth highlighting|值得强调
+the key takeaway|核心要点
+the bottom line|归根结底
+long story short|长话短说
+to sum up|总结一下
+to wrap up|最后收尾
+to recap|回顾一下
+last but not least|最后同样重要
+first and foremost|首先最重要
+food for thought|值得思考的东西
+open the floor|开放提问
+burning question|n. 迫切想问的问题
+let me rephrase|我换个说法
+let me elaborate|我展开讲讲
+let me unpack this|我来拆解一下
+get back to you|稍后回复你
+take it offline|会后再聊
+in the interest of time|为了节省时间
+skip ahead|跳到后面
+beyond the scope|超出范围
+to my knowledge|据我所知
+off the top of my head|凭印象说
+thanks for having me|谢谢邀请我
+broadly speaking|大体上说
+strictly speaking|严格来说
+roughly speaking|粗略地说
+so to speak|可以这么说
+as it were|可以说是
+if you will|姑且这么说
+for the sake of argument|姑且假设
+having said that|话虽如此
+that being said|话虽如此
+to be fair|公平地说
+in hindsight|事后看来
+in retrospect|回想起来
+going forward|今后
+down the line|将来
+in a similar vein|类似地
+by the same token|同理
+at first glance|乍一看
+at face value|从表面上看
+in practice|实际上
+in principle|原则上
+by contrast|相比之下
+crucially|adv. 关键的是
+notably|adv. 尤其
+intriguingly|adv. 有趣的是
+counterintuitively|adv. 反直觉地
+admittedly|adv. 诚然
+incidentally|adv. 顺便说一句
+presumably|adv. 大概，想必
+seemingly|adv. 表面上看
+evidently|adv. 显然
+invariably|adv. 总是，一贯
+predominantly|adv. 主要地
+marginally|adv. 略微
+drastically|adv. 大幅地
+tease out|v. 梳理出
+drill down|v. 深入细看
+flag|v. 标出，提醒注意
+spell out|v. 讲清楚
+touch on|v. 简略提到
+elaborate on|v. 详细说明
+expand on|v. 进一步展开
+build on|v. 以…为基础
+shed light on|v. 阐明
+pave the way for|v. 为…铺路
+lay the groundwork|v. 打基础
+set the stage for|v. 为…做铺垫
+bridge the gap|v. 弥合差距
+push the envelope|v. 突破极限
+raise the bar|v. 提高标准
+scratch the surface|v. 只触及皮毛
+connect the dots|v. 把线索串起来
+make the case for|v. 论证…的必要
+beg the question|v. 引出问题
+play out|v. 逐步展开
+# 闲聊寒暄
+small talk|n. 闲聊
+chit-chat|n. 闲聊
+banter|n. 玩笑打趣
+natter|v. 闲聊(英)
+pleasantries|n. 客套话
+icebreaker|n. 破冰话题
+rapport|n. 融洽关系
+catch up|v. 叙旧，聊近况
+it's been ages|好久不见
+what have you been up to|最近忙什么
+how are you keeping|最近怎么样(爱)
+how's the form|最近怎么样(爱)
+what's the craic|有什么新鲜事(爱)
+can't complain|还不错
+same old same old|老样子
+not too bad|还行
+hanging in there|还撑着
+up to my eyes|忙得不可开交
+snowed under|忙得焦头烂额
+flat out|忙疯了(英/爱)
+hectic|adj. 忙乱的
+manic|adj. 忙疯了的
+run off my feet|忙得团团转
+shattered|adj. 累垮了(英)
+wrecked|adj. 累瘫了(爱)
+taking it easy|悠着点，放松
+winding down|放松下来
+fingers crossed|但愿如此
+touch wood|但愿别出岔子(英)
+no worries|没事
+fair enough|有道理，行吧
+you bet|当然
+tell me about it|可不是嘛
+I hear you|我懂你
+that's a shame|真可惜
+what a bummer|真扫兴
+good for you|真为你高兴
+fair play to you|干得漂亮(爱)
+how come|怎么会
+speaking of which|说到这个
+that reminds me|这让我想起
+funny you say that|你这么说真巧
+small world|世界真小
+what are the odds|这也太巧了
+you're joking|你开玩笑吧
+get out of here|少来，真的假的
+I can imagine|可以想象
+I bet|我猜也是
+sounds like a plan|听起来不错
+count me in|算我一个
+I'm up for it|我有兴趣
+I'll pass|我就不了
+I'm easy|我都行
+whatever suits you|看你方便
+no rush|不着急
+my bad|我的错
+no harm done|没关系
+don't mention it|别客气
+thanks a million|非常感谢(爱)
+much appreciated|非常感谢
+cheers for that|谢了(英)
+you're a star|你太好了(英)
+I owe you one|我欠你个人情
+what brings you here|你怎么来这儿了
+what's your take on|你怎么看
+how did you find it|你觉得怎么样(英)
+I'm with you|我同意
+couldn't agree more|完全同意
+you have a point|你说得有道理
+I see your point|我明白你的意思
+not my cup of tea|不是我的菜
+I'm not fussed|我无所谓(英)
+can't be bothered|懒得弄
+it rings a bell|有点印象
+it slipped my mind|我忘了
+on the tip of my tongue|话到嘴边想不起来
+lost my train of thought|思路断了
+where was I|我说到哪了
+I'd better get going|我得走了
+I'll let you go|不耽误你了
+I must dash|我得赶紧走(英)
+catch you later|回头见
+have a good one|祝你愉快
+safe home|路上小心(爱)
+safe travels|一路平安
+mind yourself|保重(爱)
+keep in touch|保持联系
+give me a shout|有事喊我
+drop me a line|给我发个消息
+let's grab a coffee|一起喝杯咖啡
+fancy a cuppa|想喝杯茶吗(英)
+my treat|我请客
+my round|这轮我请
+go Dutch|各付各的
+split the bill|平摊账单
+miserable|adj. (天气)糟糕的
+muggy|adj. 闷热潮湿的
+nippy|adj. 冷飕飕的
+Baltic|adj. 冷得要命(爱)
+scorcher|n. 大热天
+bucketing down|下瓢泼大雨
+lashing rain|n. 倾盆大雨(爱)
+soft day|n. 细雨蒙蒙的天(爱)
+spitting|adj. 下毛毛雨
+brightening up|天要放晴
+soaked|adj. 湿透了
+drenched|adj. 淋透了
+laid-back|adj. 随和的
+easy-going|adj. 随和的
+down-to-earth|adj. 接地气的
+chatty|adj. 健谈的
+sound|adj. 人很好的(爱)
+a good laugh|n. 很有趣的人
+great company|n. 好相处的人
+life of the party|n. 聚会的灵魂人物
+wet blanket|n. 扫兴的人
+party pooper|n. 扫兴的人
+couch potato|n. 沙发土豆
+night owl|n. 夜猫子
+early bird|n. 早起的人
+homebody|n. 宅家的人
+foodie|n. 吃货
+sarcastic|adj. 讽刺的
+tongue-in-cheek|adj. 半开玩笑的
+deadpan|adj. 冷面幽默的
+self-deprecating|adj. 自嘲的
+hilarious|adj. 极其好笑的
+cringe|v. 感到尴尬
+awkward silence|n. 尴尬的沉默
+relatable|adj. 让人有共鸣的
+tease|v. 取笑，逗
+wind up|v. 逗弄，惹恼(英)
+slag|v. 开玩笑地损(爱)
+just kidding|开玩笑的
+pulling your leg|逗你玩的
+take the mickey|取笑(英)
+ramble|v. 东拉西扯
+waffle|v. 说废话(英)
+rant|v. 怒喷，发牢骚
+vent|v. 发泄，吐槽
+give out|v. 抱怨，数落(爱)
+moan|v. 抱怨
+whinge|v. 发牢骚(英)
+nag|v. 唠叨
+blurt out|v. 脱口而出
+butt in|v. 插嘴
+chime in|v. 插话，附和
+mumble|v. 含糊地说
+brag|v. 吹嘘
+humblebrag|v. 明贬暗炫
+compliment|v. 称赞
+flatter|v. 奉承
+flattered|adj. 受宠若惊的
+staycation|n. 就近度假
+long weekend|n. 小长假
+bank holiday|n. 公共假日(英/爱)
+lie-in|n. 睡懒觉(英)
+binge-watch|v. 刷剧
+hooked on|adj. 迷上了
+dabble in|v. 涉猎，玩票
+pastime|n. 消遣
+potter about|v. 闲逛瞎忙(英)
+chill out|v. 放松
+unwind|v. 放松
+recharge|v. 充电，恢复精力
+housewarming|n. 乔迁派对
+get-together|n. 聚会
+leaving do|n. 送别会(英)
+potluck|n. 各带一菜的聚餐
+brunch|n. 早午餐
+nibbles|n. 小零食(英)
+tipsy|adj. 微醺的
+hungover|adj. 宿醉的
+designated driver|n. 不喝酒的司机
+gutted|adj. 非常失望(英)
+over the moon|adj. 欣喜若狂
+buzzing|adj. 兴奋的(英)
+thrilled to bits|高兴极了(英)
+fed up|adj. 受够了
+bored stiff|adj. 无聊透顶
+mortified|adj. 尴尬得要死
+scarlet|adj. 尴尬脸红(爱)
+raging|adj. 气炸了(爱)
+livid|adj. 暴怒的
+stunned|adj. 震惊的
+# 雅思·环境与气候
+deforestation|n. 森林砍伐
+afforestation|n. 植树造林
+desertification|n. 沙漠化
+biodiversity|n. 生物多样性
+contaminate|v. 污染
+contaminant|n. 污染物
+pollutant|n. 污染物
+effluent|n. 废水
+sewage|n. 污水
+landfill|n. 垃圾填埋场
+incinerate|v. 焚烧
+compost|n. 堆肥
+biodegradable|adj. 可降解的
+disposable|adj. 一次性的
+depletion|n. 耗尽
+deplete|v. 耗尽
+scarcity|n. 稀缺
+drought|n. 干旱
+famine|n. 饥荒
+deluge|n. 洪水，暴雨
+inundate|v. 淹没
+torrential|adj. 倾盆的
+monsoon|n. 季风，雨季
+cyclone|n. 气旋
+avalanche|n. 雪崩
+landslide|n. 山体滑坡
+erosion|n. 侵蚀
+erode|v. 侵蚀
+sediment|n. 沉积物
+silt|n. 淤泥
+arid|adj. 干旱的
+barren|adj. 贫瘠的
+fertile|adj. 肥沃的
+irrigate|v. 灌溉
+irrigation|n. 灌溉
+reservoir|n. 水库
+aquifer|n. 地下含水层
+groundwater|n. 地下水
+glacier|n. 冰川
+thaw|v. 解冻
+permafrost|n. 永久冻土
+ozone|n. 臭氧
+smog|n. 雾霾
+haze|n. 薄雾，霾
+soot|n. 煤烟
+fume|n. 烟气
+toxic|adj. 有毒的
+noxious|adj. 有毒有害的
+hazardous|adj. 危险的
+pesticide|n. 杀虫剂
+herbicide|n. 除草剂
+fertilizer|n. 肥料
+logging|n. 伐木
+poach|v. 偷猎；水煮
+extinct|adj. 灭绝的
+extinction|n. 灭绝
+endangered|adj. 濒危的
+habitat|n. 栖息地
+sanctuary|n. 保护区
+wilderness|n. 荒野
+wetland|n. 湿地
+rainforest|n. 雨林
+mangrove|n. 红树林
+coral reef|n. 珊瑚礁
+tundra|n. 苔原
+savanna|n. 热带草原
+prairie|n. 大草原
+meadow|n. 草地
+pasture|n. 牧场
+canopy|n. 树冠层
+vegetation|n. 植被
+foliage|n. 树叶
+pristine|adj. 原始纯净的
+degradation|n. 退化
+replenish|v. 补充
+rehabilitate|v. 修复，康复
+reclaim|v. 开垦，收回
+offset|v. 抵消
+curb|v. 抑制
+catastrophe|n. 灾难
+calamity|n. 灾祸
+devastate|v. 摧毁
+ravage|v. 蹂躏，毁坏
+wreak|v. 造成(破坏)
+havoc|n. 浩劫
+menace|n. 威胁
+peril|n. 危险
+precarious|adj. 岌岌可危的
+dire|adj. 严峻的
+irreversible|adj. 不可逆的
+unprecedented|adj. 前所未有的
+meteorology|n. 气象学
+humidity|n. 湿度
+precipitation|n. 降水
+evaporate|v. 蒸发
+condense|v. 凝结
+frost|n. 霜
+hail|n. 冰雹
+gust|n. 一阵强风
+breeze|n. 微风
+tropical|adj. 热带的
+temperate|adj. 温带的
+polar|adj. 极地的
+equator|n. 赤道
+latitude|n. 纬度
+longitude|n. 经度
+altitude|n. 海拔
+hemisphere|n. 半球
+# 雅思·动植物
+mammal|n. 哺乳动物
+reptile|n. 爬行动物
+amphibian|n. 两栖动物
+rodent|n. 啮齿动物
+primate|n. 灵长类
+predator|n. 捕食者
+prey|n. 猎物
+carnivore|n. 食肉动物
+herbivore|n. 食草动物
+omnivore|n. 杂食动物
+scavenger|n. 食腐动物
+parasite|n. 寄生虫
+vertebrate|n. 脊椎动物
+invertebrate|n. 无脊椎动物
+crustacean|n. 甲壳动物
+mollusc|n. 软体动物
+larva|n. 幼虫
+cocoon|n. 茧
+caterpillar|n. 毛毛虫
+beetle|n. 甲虫
+moth|n. 蛾
+wasp|n. 黄蜂
+hive|n. 蜂巢
+swarm|n. 一大群(昆虫)
+flock|n. 一群(鸟/羊)
+herd|n. 兽群
+colony|n. 群落；殖民地
+burrow|n. 洞穴；v. 挖洞
+den|n. 兽穴
+lair|n. 巢穴
+hibernate|v. 冬眠
+migrate|v. 迁徙
+migratory|adj. 迁徙的
+nocturnal|adj. 夜行的
+dormant|adj. 休眠的
+camouflage|n. 伪装
+mimic|v. 模仿
+forage|v. 觅食
+graze|v. 吃草
+prowl|v. 潜行觅食
+stalk|v. 跟踪；n. 茎
+pounce|v. 猛扑
+devour|v. 吞食
+breed|v. 繁殖；n. 品种
+mate|v. 交配
+offspring|n. 后代
+hatch|v. 孵化
+incubate|v. 孵化，培养
+spawn|v. 产卵
+fledgling|n. 雏鸟
+cub|n. 幼兽
+calf|n. 小牛，幼崽
+plumage|n. 羽毛
+beak|n. 鸟喙
+claw|n. 爪
+talon|n. 利爪
+paw|n. 爪子
+hoof|n. 蹄
+antler|n. 鹿角
+tusk|n. 长牙
+fang|n. 尖牙
+fin|n. 鳍
+gill|n. 鳃
+hide|n. 兽皮
+venom|n. 毒液
+venomous|adj. 有毒的
+sting|v. 蜇
+domesticate|v. 驯养
+tame|adj. 驯服的
+feral|adj. 野生的
+livestock|n. 家畜
+poultry|n. 家禽
+cattle|n. 牛
+fauna|n. 动物群
+flora|n. 植物群
+botany|n. 植物学
+zoology|n. 动物学
+organism|n. 生物体
+microbe|n. 微生物
+fungus|n. 真菌
+algae|n. 藻类
+moss|n. 苔藓
+lichen|n. 地衣
+fern|n. 蕨类
+shrub|n. 灌木
+weed|n. 杂草
+vine|n. 藤蔓
+herb|n. 草本植物
+conifer|n. 针叶树
+deciduous|adj. 落叶的
+evergreen|adj. 常绿的
+perennial|adj. 多年生的
+seedling|n. 幼苗
+sapling|n. 树苗
+sprout|v. 发芽
+germinate|v. 萌芽
+blossom|n. 花；v. 开花
+bloom|v. 开花
+pollen|n. 花粉
+pollinate|v. 授粉
+nectar|n. 花蜜
+petal|n. 花瓣
+bark|n. 树皮
+trunk|n. 树干
+twig|n. 细枝
+bough|n. 大树枝
+thorn|n. 刺
+photosynthesis|n. 光合作用
+chlorophyll|n. 叶绿素
+wither|v. 枯萎
+wilt|v. 萎蔫
+decay|v. 腐烂
+decompose|v. 分解
+rot|v. 腐烂
+metabolism|n. 新陈代谢
+enzyme|n. 酶
+hormone|n. 激素
+genome|n. 基因组
+hereditary|adj. 遗传的
+symbiosis|n. 共生
+# 雅思·地理与天文
+terrain|n. 地形
+topography|n. 地貌
+basin|n. 盆地
+gorge|n. 峡谷
+canyon|n. 峡谷
+ravine|n. 沟壑
+cliff|n. 悬崖
+ridge|n. 山脊
+summit|n. 山顶；峰会
+crater|n. 火山口
+volcano|n. 火山
+erupt|v. 喷发
+lava|n. 熔岩
+magma|n. 岩浆
+seismic|adj. 地震的
+tremor|n. 震颤
+tectonic|adj. 地壳构造的
+crust|n. 地壳
+mantle|n. 地幔
+fossil|n. 化石
+stratum|n. 地层
+mineral|n. 矿物
+ore|n. 矿石
+quarry|n. 采石场
+granite|n. 花岗岩
+limestone|n. 石灰岩
+marble|n. 大理石
+pebble|n. 鹅卵石
+gravel|n. 砾石
+boulder|n. 巨石
+dune|n. 沙丘
+oasis|n. 绿洲
+peninsula|n. 半岛
+archipelago|n. 群岛
+strait|n. 海峡
+gulf|n. 海湾
+cape|n. 海角
+estuary|n. 河口
+delta|n. 三角洲
+tributary|n. 支流
+creek|n. 小溪
+brook|n. 小溪
+lagoon|n. 泻湖
+marsh|n. 沼泽
+swamp|n. 沼泽
+bog|n. 泥沼
+tide|n. 潮汐
+ebb|v. 退潮
+coastline|n. 海岸线
+inland|adj. 内陆的
+offshore|adj. 近海的
+continental|adj. 大陆的
+Arctic|n. 北极
+Antarctic|n. 南极
+iceberg|n. 冰山
+celestial|adj. 天体的
+astronomy|n. 天文学
+cosmos|n. 宇宙
+galaxy|n. 星系
+constellation|n. 星座
+nebula|n. 星云
+asteroid|n. 小行星
+meteor|n. 流星
+meteorite|n. 陨石
+comet|n. 彗星
+orbit|n. 轨道
+eclipse|n. 日食，月食
+lunar|adj. 月球的
+planetary|adj. 行星的
+telescope|n. 望远镜
+observatory|n. 天文台
+spacecraft|n. 航天器
+revolve|v. 旋转，环绕
+radiation|n. 辐射
+vacuum|n. 真空
+stratosphere|n. 平流层
+luminous|adj. 发光的
+radiant|adj. 光芒四射的
+dazzling|adj. 耀眼的
+dim|adj. 昏暗的
+terrestrial|adj. 陆地的
+aquatic|adj. 水生的
+marine|adj. 海洋的
+maritime|adj. 海事的
+nautical|adj. 航海的
+navigate|v. 导航，航行
+voyage|n. 航行
+expedition|n. 探险
+cartography|n. 制图学
+compass|n. 指南针
+panorama|n. 全景
+scenic|adj. 风景优美的
+picturesque|adj. 风景如画的
+rugged|adj. 崎岖的
+secluded|adj. 僻静的
+desolate|adj. 荒凉的
+uninhabited|adj. 无人居住的
+# 雅思·健康与医学
+obesity|n. 肥胖
+obese|adj. 肥胖的
+sedentary|adj. 久坐的
+malnutrition|n. 营养不良
+nutrient|n. 营养素
+nutritious|adj. 有营养的
+dietary|adj. 饮食的
+carbohydrate|n. 碳水化合物
+cholesterol|n. 胆固醇
+fibre|n. 纤维
+supplement|n. 补充剂
+intake|n. 摄入量
+digest|v. 消化
+digestion|n. 消化
+appetite|n. 食欲
+dehydration|n. 脱水
+epidemic|n. 流行病
+outbreak|n. 爆发
+contagious|adj. 接触传染的
+infectious|adj. 传染性的
+pathogen|n. 病原体
+immune|adj. 免疫的
+immunity|n. 免疫力
+vaccinate|v. 接种疫苗
+inoculate|v. 接种
+antibiotic|n. 抗生素
+antibody|n. 抗体
+symptom|n. 症状
+syndrome|n. 综合征
+diagnose|v. 诊断
+diagnosis|n. 诊断
+prognosis|n. 预后
+chronic|adj. 慢性的
+acute|adj. 急性的
+ailment|n. 小病
+malady|n. 疾病，弊病
+allergy|n. 过敏
+allergic|adj. 过敏的
+asthma|n. 哮喘
+diabetes|n. 糖尿病
+hypertension|n. 高血压
+stroke|n. 中风
+tumour|n. 肿瘤
+arthritis|n. 关节炎
+dementia|n. 痴呆症
+insomnia|n. 失眠
+fatigue|n. 疲劳
+lethargic|adj. 无精打采的
+nausea|n. 恶心
+dizzy|adj. 头晕的
+inflammation|n. 炎症
+swelling|n. 肿胀
+rash|n. 皮疹
+itch|v. 发痒
+bruise|n. 淤青
+sprain|v. 扭伤
+fracture|n. 骨折
+wound|n. 伤口
+scar|n. 伤疤
+blister|n. 水泡
+cramp|n. 抽筋
+paralysis|n. 瘫痪
+impairment|n. 损伤，障碍
+surgeon|n. 外科医生
+physician|n. 内科医生
+paediatrician|n. 儿科医生
+practitioner|n. 从业者，医生
+pharmacist|n. 药剂师
+pharmacy|n. 药房
+prescription|n. 处方
+prescribe|v. 开处方
+dose|n. 剂量
+dosage|n. 用量
+tablet|n. 药片
+capsule|n. 胶囊
+ointment|n. 药膏
+remedy|n. 疗法，补救
+therapeutic|adj. 治疗的
+placebo|n. 安慰剂
+sedative|n. 镇静剂
+anaesthetic|n. 麻醉剂
+painkiller|n. 止痛药
+transplant|n. 移植
+donor|n. 捐赠者
+transfusion|n. 输血
+injection|n. 注射
+syringe|n. 注射器
+ward|n. 病房
+outpatient|n. 门诊病人
+ambulance|n. 救护车
+paramedic|n. 急救人员
+hygiene|n. 卫生
+sanitation|n. 环境卫生
+sterile|adj. 无菌的
+disinfect|v. 消毒
+quarantine|n. 隔离
+longevity|n. 长寿
+life expectancy|n. 预期寿命
+mortality|n. 死亡率
+fatal|adj. 致命的
+lethal|adj. 致命的
+recuperate|v. 康复
+rehabilitation|n. 康复
+wholesome|adj. 有益健康的
+frail|adj. 虚弱的
+feeble|adj. 无力的
+susceptible|adj. 易受影响的
+anatomy|n. 解剖学
+skeleton|n. 骨骼
+spine|n. 脊柱
+skull|n. 头骨
+rib|n. 肋骨
+joint|n. 关节
+ligament|n. 韧带
+tendon|n. 肌腱
+tissue|n. 组织；纸巾
+kidney|n. 肾
+liver|n. 肝
+lung|n. 肺
+intestine|n. 肠
+abdomen|n. 腹部
+artery|n. 动脉
+vein|n. 静脉
+pulse|n. 脉搏
+respiratory|adj. 呼吸的
+cardiovascular|adj. 心血管的
+neurological|adj. 神经的
+# 雅思·教育
+syllabus|n. 教学大纲
+pedagogy|n. 教学法
+pedagogical|adj. 教学法的
+literacy|n. 读写能力
+numeracy|n. 计算能力
+illiterate|adj. 文盲的
+compulsory|adj. 义务的，必修的
+elective|n. 选修课
+prerequisite|n. 先决条件
+tuition|n. 学费
+enrol|v. 注册入学
+enrolment|n. 入学人数
+diploma|n. 文凭
+transcript|n. 成绩单
+vocational|adj. 职业的
+apprenticeship|n. 学徒期
+placement|n. 实习，安置
+tutor|n. 导师，家教
+invigilator|n. 监考人
+truancy|n. 逃学
+expel|v. 开除
+suspend|v. 停学，暂停
+detention|n. 留校，拘留
+bully|v. 欺凌
+rote learning|n. 死记硬背
+recite|v. 背诵
+cram|v. 临时抱佛脚
+revise|v. 复习，修订
+coursework|n. 课程作业
+intellect|n. 智力
+intellectual|adj. 智力的
+gifted|adj. 有天赋的
+prodigy|n. 神童
+mediocre|adj. 平庸的
+diligent|adj. 勤奋的
+studious|adj. 好学的
+attentive|adj. 专心的
+inquisitive|adj. 好奇好问的
+nurture|v. 培养
+cultivate|v. 培养，耕种
+instil|v. 灌输
+impart|v. 传授
+enlighten|v. 启发
+attain|v. 获得，达到
+attainment|n. 成就，造诣
+proficiency|n. 熟练程度
+proficient|adj. 熟练的
+competence|n. 能力
+fluency|n. 流利度
+bilingual|adj. 双语的
+dialect|n. 方言
+comprehension|n. 理解
+comprehend|v. 理解
+grasp|v. 掌握，领会
+misconception|n. 误解
+ignorance|n. 无知
+ignorant|adj. 无知的
+novice|n. 新手
+coeducation|n. 男女同校
+boarding school|n. 寄宿学校
+kindergarten|n. 幼儿园
+nursery|n. 托儿所
+tertiary|adj. 高等教育的
+dormitory|n. 宿舍
+auditorium|n. 礼堂
+extracurricular|adj. 课外的
+interdisciplinary|adj. 跨学科的
+questionnaire|n. 问卷
+respondent|n. 受访者
+census|n. 人口普查
+longitudinal|adj. 纵向的(研究)
+bibliography|n. 参考书目
+excerpt|n. 节选
+anthology|n. 选集
+encyclopedia|n. 百科全书
+literate|adj. 有读写能力的
+well-rounded|adj. 全面发展的
+commencement|n. 毕业典礼
+alma mater|n. 母校
+scholar|n. 学者
+scholarly|adj. 学术性的
+erudite|adj. 博学的
+didactic|adj. 说教的
+endowment|n. 捐赠基金
+subsidize|v. 补贴
+dean|n. 院长
+principal|n. 校长
+headmaster|n. 校长(英)
+pupil|n. 小学生
+sophomore|n. 大二学生
+freshman|n. 大一新生
+alumnus|n. 校友(单数)
+mock exam|n. 模拟考试
+resit|v. 补考
+distinction|n. 优异；区别
+merit|n. 优点，良好
+perseverance|n. 毅力
+persevere|v. 坚持不懈
+self-discipline|n. 自律
+autonomy|n. 自主
+# 雅思·科技与工程
+cutting-edge|adj. 尖端的
+obsolete|adj. 过时的
+antiquated|adj. 陈旧的
+gadget|n. 小器具
+appliance|n. 家用电器
+apparatus|n. 仪器，设备
+contraption|n. 奇巧装置
+mechanize|v. 机械化
+patent|n. 专利
+ingenious|adj. 巧妙的
+ingenuity|n. 独创性
+pioneering|adj. 开创性的
+revolutionize|v. 彻底变革
+disruptive|adj. 颠覆性的
+malfunction|n. 故障
+glitch|n. 小故障
+durable|adj. 耐用的
+intricate|adj. 错综复杂的
+surveillance|n. 监控
+biometric|adj. 生物识别的
+telecommunication|n. 电信
+broadband|n. 宽带
+reactor|n. 反应堆
+turbine|n. 涡轮机
+hydroelectric|adj. 水力发电的
+geothermal|adj. 地热的
+photovoltaic|adj. 光伏的
+combustion|n. 燃烧
+propulsion|n. 推进
+aviation|n. 航空
+aerospace|n. 航空航天
+nanotechnology|n. 纳米技术
+biotechnology|n. 生物技术
+genetic engineering|n. 基因工程
+stem cell|n. 干细胞
+semiconductor|n. 半导体
+conductor|n. 导体；指挥
+insulation|n. 绝缘，隔热
+electrode|n. 电极
+voltage|n. 电压
+friction|n. 摩擦
+inertia|n. 惯性
+buoyancy|n. 浮力
+viscosity|n. 粘度
+molecule|n. 分子
+compound|n. 化合物
+solvent|n. 溶剂
+dissolve|v. 溶解
+dilute|v. 稀释
+distil|v. 蒸馏
+ferment|v. 发酵
+corrode|v. 腐蚀
+corrosion|n. 腐蚀
+rust|n. 锈；v. 生锈
+alloy|n. 合金
+catalyst|n. 催化剂
+alkaline|adj. 碱性的
+oxidize|v. 氧化
+hydrogen|n. 氢
+nitrogen|n. 氮
+methane|n. 甲烷
+lens|n. 透镜
+microscope|n. 显微镜
+ultraviolet|adj. 紫外线的
+infrared|adj. 红外线的
+magnify|v. 放大
+thermometer|n. 温度计
+specimen|n. 标本，样本
+technophobe|n. 技术恐惧者
+digital divide|n. 数字鸿沟
+cybercrime|n. 网络犯罪
+phishing|n. 网络钓鱼
+indispensable|adj. 不可或缺的
+reliant|adj. 依赖的
+addictive|adj. 使人上瘾的
+tangible|adj. 有形的
+intangible|adj. 无形的
+utilitarian|adj. 实用的
+ergonomic|adj. 符合人体工学的
+retrofit|v. 翻新改造
+wear and tear|n. 磨损
+lifespan|n. 寿命
+shelf life|n. 保质期
+mass production|n. 大规模生产
+assembly line|n. 装配线
+fabricate|v. 制造；捏造
+forge|v. 锻造；伪造
+weld|v. 焊接
+lever|n. 杠杆
+pulley|n. 滑轮
+gear|n. 齿轮
+valve|n. 阀门
+piston|n. 活塞
+nozzle|n. 喷嘴
+hose|n. 软管
+duct|n. 管道
+shaft|n. 轴，竖井
+axle|n. 车轴
+hinge|n. 铰链
+bolt|n. 螺栓
+rod|n. 杆
+# 雅思·经济与商业
+recession|n. 经济衰退
+slump|n. 暴跌，萧条
+downturn|n. 低迷
+boom|n. 繁荣
+prosperity|n. 繁荣
+prosperous|adj. 繁荣的
+deflation|n. 通货紧缩
+austerity|n. 紧缩
+fiscal|adj. 财政的
+monetary|adj. 货币的
+deficit|n. 赤字
+surplus|n. 盈余
+revenue|n. 收入
+expenditure|n. 支出
+turnover|n. 营业额
+dividend|n. 股息
+shareholder|n. 股东
+bond|n. 债券
+asset|n. 资产
+liability|n. 负债；责任
+collateral|n. 抵押品
+creditor|n. 债权人
+debtor|n. 债务人
+bankrupt|adj. 破产的
+bankruptcy|n. 破产
+insolvent|adj. 无力偿债的
+liquidate|v. 清算
+bailout|n. 紧急救助
+subsidy|n. 补贴
+tariff|n. 关税
+levy|v. 征收
+taxation|n. 税收
+tax evasion|n. 逃税
+exempt|adj. 被免除的
+rebate|n. 退款，折扣
+quota|n. 配额
+embargo|n. 禁运
+sanction|n. 制裁
+monopoly|n. 垄断
+cartel|n. 垄断联盟
+conglomerate|n. 企业集团
+multinational|n. 跨国公司
+subsidiary|n. 子公司
+franchise|n. 特许经营
+merger|n. 合并
+acquisition|n. 收购
+takeover|n. 收购，接管
+venture|n. 风险项目
+entrepreneur|n. 企业家
+entrepreneurship|n. 创业
+enterprise|n. 企业
+commerce|n. 商业
+commodity|n. 商品
+merchandise|n. 商品
+inventory|n. 库存
+wholesale|n. 批发
+retail|n. 零售
+retailer|n. 零售商
+vendor|n. 小贩，供应商
+procurement|n. 采购
+outsource|v. 外包
+logistics|n. 物流
+freight|n. 货运
+cargo|n. 货物
+consignment|n. 托运货物
+warehouse|n. 仓库
+consumerism|n. 消费主义
+purchasing power|n. 购买力
+affluent|adj. 富裕的
+affluence|n. 富裕
+impoverished|adj. 贫困的
+destitute|adj. 赤贫的
+deprivation|n. 匮乏
+disparity|n. 差距
+frugal|adj. 节俭的
+thrifty|adj. 节约的
+extravagant|adj. 奢侈的
+lavish|adj. 奢华的
+bargain|n. 便宜货；v. 讲价
+haggle|v. 讨价还价
+premium|n. 溢价；保险费
+invoice|n. 发票
+currency|n. 货币
+devalue|v. 贬值
+depreciate|v. 贬值
+speculate|v. 投机；推测
+speculation|n. 投机；猜测
+portfolio|n. 投资组合；作品集
+hedge|v. 对冲
+yield|n. 收益；v. 产出
+overheads|n. 经营开支
+audit|n. 审计
+accountant|n. 会计师
+bookkeeping|n. 记账
+ledger|n. 分类账
+balance sheet|n. 资产负债表
+break even|v. 收支平衡
+gross|adj. 总的，毛的
+per capita|adj. 人均的
+privatize|v. 私有化
+nationalize|v. 国有化
+deregulate|v. 放松管制
+incentivize|v. 激励
+stimulus|n. 刺激
+downsizing|n. 裁员，缩编
+clientele|n. 客户群
+patronage|n. 惠顾，赞助
+# 雅思·工作与职场
+occupation|n. 职业
+vocation|n. 职业，使命
+livelihood|n. 生计
+breadwinner|n. 养家的人
+workforce|n. 劳动力
+manual|adj. 体力的，手工的
+blue-collar|adj. 蓝领的
+white-collar|adj. 白领的
+freelance|adj. 自由职业的
+self-employed|adj. 个体经营的
+shift|n. 轮班
+overtime|n. 加班
+commute|v. 通勤
+telecommute|v. 远程办公
+flexitime|n. 弹性工作制
+wage|n. 工资
+pension|n. 养老金
+allowance|n. 津贴
+commission|n. 佣金；委员会
+dismiss|v. 解雇；驳回
+sack|v. 解雇(口)
+resign|v. 辞职
+resignation|n. 辞职
+vacancy|n. 职位空缺
+applicant|n. 申请人
+recruit|v. 招聘
+recruitment|n. 招聘
+personnel|n. 全体人员
+subordinate|n. 下属
+superior|n. 上级
+executive|n. 高管
+managerial|adj. 管理的
+bureaucracy|n. 官僚制度
+bureaucratic|adj. 官僚的
+red tape|n. 繁文缛节
+demote|v. 降职
+trainee|n. 实习生
+apprentice|n. 学徒
+veteran|n. 老手，老兵
+competent|adj. 能胜任的
+incompetent|adj. 无能的
+punctual|adj. 准时的
+initiative|n. 主动性；倡议
+dispute|n. 争端
+strike|n. 罢工
+trade union|n. 工会
+harassment|n. 骚扰
+glass ceiling|n. 隐形天花板
+nepotism|n. 裙带关系
+favouritism|n. 偏袒
+workaholic|n. 工作狂
+demanding|adj. 要求高的
+monotonous|adj. 单调的
+rewarding|adj. 有回报的
+fulfilling|adj. 令人满足的
+morale|n. 士气
+fringe benefit|n. 附加福利
+maternity leave|n. 产假
+paternity leave|n. 陪产假
+sick leave|n. 病假
+annual leave|n. 年假
+job security|n. 工作保障
+prospects|n. 前景
+career ladder|n. 职业阶梯
+job-hopping|n. 频繁跳槽
+headhunter|n. 猎头
+layoff|n. 裁员
+severance|n. 遣散费
+notice period|n. 离职通知期
+contractor|n. 承包商
+counterpart|n. 对应的人或物
+clerk|n. 职员
+receptionist|n. 接待员
+technician|n. 技术员
+mechanic|n. 修理工
+plumber|n. 水管工
+electrician|n. 电工
+carpenter|n. 木匠
+bricklayer|n. 砌砖工
+labourer|n. 体力劳动者
+janitor|n. 清洁工，门卫
+caretaker|n. 看护人，管理员
+artisan|n. 工匠
+craftsman|n. 手艺人
+# 雅思·政府与社会
+autocracy|n. 独裁政体
+dictatorship|n. 独裁
+tyranny|n. 暴政
+authoritarian|adj. 威权的
+totalitarian|adj. 极权的
+monarchy|n. 君主制
+sovereignty|n. 主权
+sovereign|adj. 有主权的
+federal|adj. 联邦的
+constitution|n. 宪法
+parliament|n. 议会
+legislature|n. 立法机关
+legislation|n. 立法
+legislate|v. 立法
+senate|n. 参议院
+cabinet|n. 内阁
+ministry|n. 部
+diplomat|n. 外交官
+diplomacy|n. 外交
+embassy|n. 大使馆
+ambassador|n. 大使
+consulate|n. 领事馆
+treaty|n. 条约
+alliance|n. 联盟
+ally|n. 盟友
+coalition|n. 联合政府
+referendum|n. 全民公投
+ballot|n. 选票
+poll|n. 民意调查
+electorate|n. 全体选民
+constituency|n. 选区
+incumbent|n. 现任者
+inaugurate|v. 就职，开创
+mandate|n. 授权；v. 强制
+veto|n. 否决
+decree|n. 法令
+enact|v. 颁布
+abolish|v. 废除
+repeal|v. 撤销(法律)
+amend|v. 修正
+amendment|n. 修正案
+policymaker|n. 政策制定者
+bureaucrat|n. 官僚
+civil servant|n. 公务员
+municipal|adj. 市政的
+council|n. 委员会，议会
+mayor|n. 市长
+jurisdiction|n. 管辖权
+welfare|n. 福利
+social security|n. 社会保障
+public sector|n. 公共部门
+taxpayer|n. 纳税人
+citizenship|n. 公民身份
+civic|adj. 公民的，市政的
+civilian|n. 平民
+emigrate|v. 移居国外
+refugee|n. 难民
+asylum|n. 庇护
+deport|v. 驱逐出境
+expatriate|n. 侨民
+diaspora|n. 海外侨民
+assimilate|v. 同化，吸收
+assimilation|n. 同化
+segregation|n. 隔离
+prejudice|n. 偏见
+stereotype|n. 刻板印象
+stigma|n. 污名
+marginalized|adj. 被边缘化的
+ethnic|adj. 民族的
+ethnicity|n. 族裔
+indigenous|adj. 土著的，本土的
+aboriginal|adj. 原住民的
+demographic|n. 人口统计
+demography|n. 人口学
+populous|adj. 人口稠密的
+overpopulation|n. 人口过剩
+fertility|n. 生育率
+ageing population|n. 人口老龄化
+urbanization|n. 城市化
+egalitarian|adj. 平等主义的
+equitable|adj. 公平的
+humanitarian|adj. 人道主义的
+philanthropy|n. 慈善事业
+activist|n. 活动人士
+riot|n. 暴乱
+unrest|n. 动荡
+upheaval|n. 剧变
+turmoil|n. 动乱
+rebellion|n. 叛乱
+coup|n. 政变
+extremism|n. 极端主义
+propaganda|n. 宣传
+censorship|n. 审查制度
+corruption|n. 腐败
+bribery|n. 贿赂
+bribe|n. 贿赂；v. 行贿
+scandal|n. 丑闻
+accountability|n. 问责
+impeach|v. 弹劾
+oust|v. 罢免，驱逐
+ideology|n. 意识形态
+liberal|adj. 自由主义的
+radical|adj. 激进的
+populist|adj. 民粹主义的
+nationalism|n. 民族主义
+patriotism|n. 爱国主义
+# 雅思·法律与犯罪
+offence|n. 罪行，冒犯
+offender|n. 罪犯
+felony|n. 重罪
+misdemeanour|n. 轻罪
+delinquency|n. 少年犯罪
+juvenile|adj. 青少年的
+culprit|n. 罪魁祸首
+perpetrator|n. 作恶者
+accomplice|n. 同谋
+convict|v. 定罪；n. 囚犯
+conviction|n. 定罪；信念
+acquit|v. 宣告无罪
+verdict|n. 裁决
+plead|v. 辩护，恳求
+testify|v. 作证
+testimony|n. 证词
+alibi|n. 不在场证明
+forensic|adj. 法医的
+prosecute|v. 起诉
+prosecutor|n. 检察官
+defendant|n. 被告
+plaintiff|n. 原告
+litigation|n. 诉讼
+lawsuit|n. 诉讼
+sue|v. 起诉
+attorney|n. 律师
+barrister|n. 出庭律师(英)
+solicitor|n. 事务律师(英)
+jury|n. 陪审团
+juror|n. 陪审员
+tribunal|n. 特别法庭
+magistrate|n. 地方法官
+bail|n. 保释
+parole|n. 假释
+custody|n. 拘留；监护权
+detain|v. 拘留
+apprehend|v. 逮捕
+imprison|v. 监禁
+incarcerate|v. 监禁
+inmate|n. 囚犯
+capital punishment|n. 死刑
+retribution|n. 报应，惩罚
+reoffend|v. 再次犯罪
+recidivism|n. 再犯
+theft|n. 盗窃
+burglary|n. 入室盗窃
+burglar|n. 窃贼
+robbery|n. 抢劫
+mugging|n. 行凶抢劫
+shoplifting|n. 商店行窃
+pickpocket|n. 扒手
+fraud|n. 诈骗
+forgery|n. 伪造
+counterfeit|adj. 伪造的
+embezzle|v. 挪用公款
+smuggle|v. 走私
+trafficking|n. 非法交易
+vandalism|n. 蓄意破坏
+arson|n. 纵火
+assault|n. 袭击
+homicide|n. 杀人
+manslaughter|n. 过失杀人
+kidnap|v. 绑架
+abduct|v. 劫持
+hostage|n. 人质
+blackmail|n. 敲诈
+extortion|n. 勒索
+libel|n. 诽谤(文字)
+slander|n. 诽谤(口头)
+defamation|n. 诽谤
+perjury|n. 伪证
+trespass|v. 非法侵入
+infringe|v. 侵犯
+infringement|n. 侵权
+breach|n. 违反
+comply|v. 遵守
+compliance|n. 合规
+abide by|v. 遵守
+law-abiding|adj. 守法的
+statute|n. 成文法
+ordinance|n. 条例
+clause|n. 条款
+loophole|n. 漏洞
+legitimate|adj. 合法的
+illicit|adj. 非法的
+unlawful|adj. 不合法的
+outlaw|v. 宣布为非法
+prohibit|v. 禁止
+legalize|v. 合法化
+decriminalize|v. 非刑事化
+liable|adj. 负有责任的
+negligence|n. 过失，疏忽
+culpable|adj. 应受责备的
+exonerate|v. 免除罪责
+pardon|n. 赦免
+amnesty|n. 特赦
+injunction|n. 禁令
+subpoena|n. 传票
+confiscate|v. 没收
+seize|v. 查封，抓住
+curfew|n. 宵禁
+informant|n. 线人
+whistleblower|n. 举报人
+# 雅思·文化与艺术
+heritage|n. 遗产
+customary|adj. 习惯的
+ritual|n. 仪式
+rite|n. 仪式
+festivity|n. 庆祝活动
+folklore|n. 民间传说
+mythology|n. 神话
+superstition|n. 迷信
+taboo|n. 禁忌
+etiquette|n. 礼仪
+cosmopolitan|adj. 国际化的
+multicultural|adj. 多元文化的
+exotic|adj. 异国情调的
+authentic|adj. 正宗的，真实的
+aesthetic|adj. 美学的
+masterpiece|n. 杰作
+artefact|n. 文物，手工艺品
+antique|n. 古董
+relic|n. 遗物，遗迹
+exhibit|n. 展品
+curator|n. 策展人
+connoisseur|n. 鉴赏家
+patron|n. 赞助人，主顾
+auction|n. 拍卖
+sculpture|n. 雕塑
+sculptor|n. 雕塑家
+statue|n. 雕像
+carve|v. 雕刻
+engrave|v. 铭刻
+pottery|n. 陶器
+ceramic|n. 陶瓷
+porcelain|n. 瓷器
+tapestry|n. 挂毯
+embroidery|n. 刺绣
+weave|v. 编织
+textile|n. 纺织品
+calligraphy|n. 书法
+mural|n. 壁画
+fresco|n. 湿壁画
+portrait|n. 肖像
+still life|n. 静物画
+sketch|n. 素描
+canvas|n. 画布
+palette|n. 调色板
+pigment|n. 颜料
+hue|n. 色调
+contemporary|adj. 当代的
+avant-garde|adj. 前卫的
+renaissance|n. 文艺复兴
+baroque|adj. 巴洛克的
+gothic|adj. 哥特式的
+genre|n. 体裁，类型
+prose|n. 散文
+verse|n. 诗句
+rhyme|n. 押韵
+rhythm|n. 节奏
+lyric|n. 歌词
+melody|n. 旋律
+harmony|n. 和声；和谐
+symphony|n. 交响曲
+orchestra|n. 管弦乐队
+composer|n. 作曲家
+repertoire|n. 全部曲目
+recital|n. 独奏会
+ballet|n. 芭蕾
+choreography|n. 编舞
+rehearsal|n. 排练
+rehearse|v. 排练
+audition|n. 试镜
+premiere|n. 首映
+debut|n. 首次亮相
+encore|n. 加演
+applause|n. 掌声
+ovation|n. 热烈鼓掌
+playwright|n. 剧作家
+protagonist|n. 主角
+antagonist|n. 反派
+narrator|n. 叙述者
+metaphor|n. 隐喻
+simile|n. 明喻
+allegory|n. 寓言
+satire|n. 讽刺作品
+irony|n. 反讽
+parody|n. 戏仿
+memoir|n. 回忆录
+autobiography|n. 自传
+biography|n. 传记
+literary|adj. 文学的
+critic|n. 评论家
+acclaim|n. 称赞
+acclaimed|adj. 广受好评的
+renowned|adj. 著名的
+prestigious|adj. 有声望的
+iconic|adj. 标志性的
+timeless|adj. 永恒的
+evocative|adj. 唤起回忆的
+ornate|adj. 华丽的
+elaborate|adj. 精心制作的
+exquisite|adj. 精美的
+grotesque|adj. 怪诞的
+sublime|adj. 崇高的
+craftsmanship|n. 工艺
+handicraft|n. 手工艺品
+cuisine|n. 菜肴，烹饪
+costume|n. 服装
+attire|n. 服饰
+carnival|n. 狂欢节
+parade|n. 游行
+pilgrimage|n. 朝圣
+shrine|n. 圣地，神龛
+cathedral|n. 大教堂
+monastery|n. 修道院
+secular|adj. 世俗的
+sacred|adj. 神圣的
+# 雅思·历史与考古
+archaeology|n. 考古学
+archaeologist|n. 考古学家
+anthropology|n. 人类学
+excavate|v. 发掘
+excavation|n. 发掘
+unearth|v. 发掘，揭露
+remains|n. 遗迹，遗骸
+ruins|n. 废墟
+monument|n. 纪念碑
+tomb|n. 坟墓
+burial|n. 埋葬
+mummy|n. 木乃伊
+inscription|n. 铭文
+hieroglyph|n. 象形文字
+scroll|n. 卷轴
+parchment|n. 羊皮纸
+chronicle|n. 编年史
+chronological|adj. 按时间顺序的
+antiquity|n. 古代
+medieval|adj. 中世纪的
+prehistoric|adj. 史前的
+primitive|adj. 原始的
+millennium|n. 千年
+dynasty|n. 王朝
+monarch|n. 君主
+reign|n. 统治
+throne|n. 王位
+successor|n. 继任者
+predecessor|n. 前任
+ancestor|n. 祖先
+ancestry|n. 血统
+descendant|n. 后代
+lineage|n. 世系
+aristocracy|n. 贵族
+aristocrat|n. 贵族
+nobility|n. 贵族阶层
+peasant|n. 农民
+serf|n. 农奴
+feudal|adj. 封建的
+slavery|n. 奴隶制
+colonial|adj. 殖民的
+colonize|v. 殖民
+imperialism|n. 帝国主义
+conquer|v. 征服
+conquest|n. 征服
+invade|v. 入侵
+invasion|n. 入侵
+siege|n. 围攻
+raid|n. 突袭
+plunder|v. 掠夺
+loot|v. 抢劫
+massacre|n. 大屠杀
+genocide|n. 种族灭绝
+annihilate|v. 歼灭
+surrender|v. 投降
+truce|n. 休战
+armistice|n. 停战协定
+troops|n. 军队
+cavalry|n. 骑兵
+infantry|n. 步兵
+fortress|n. 堡垒
+moat|n. 护城河
+garrison|n. 驻军
+artillery|n. 火炮
+nomad|n. 游牧民
+nomadic|adj. 游牧的
+tribe|n. 部落
+tribal|adj. 部落的
+clan|n. 氏族
+settler|n. 定居者
+settlement|n. 定居点
+dwell|v. 居住
+dweller|n. 居民
+inhabit|v. 居住于
+inhabitant|n. 居民
+hunter-gatherer|n. 狩猎采集者
+agrarian|adj. 农业的
+cultivation|n. 耕种
+plague|n. 瘟疫
+emancipate|v. 解放
+liberate|v. 解放
+overthrow|v. 推翻
+abdicate|v. 退位
+exile|n. 流放
+persecute|v. 迫害
+persecution|n. 迫害
+martyr|n. 烈士
+commemorate|v. 纪念
+memorial|n. 纪念物
+centenary|n. 一百周年
+bygone|adj. 过去的
+demise|n. 消亡
+downfall|n. 垮台
+flourish|v. 繁荣
+heyday|n. 全盛期
+zenith|n. 顶点
+advent|n. 出现，到来
+inception|n. 开端
+onset|n. 开始，发作
+precursor|n. 先驱，前身
+pioneer|n. 先驱
+landmark|n. 里程碑，地标
+watershed|n. 分水岭
+aftermath|n. 后果，余波
+posterity|n. 后代
+# 雅思·媒体与传播
+journalism|n. 新闻业
+correspondent|n. 记者，通讯员
+editorial|n. 社论
+columnist|n. 专栏作家
+tabloid|n. 小报
+broadsheet|n. 大报
+footage|n. 影像片段
+documentary|n. 纪录片
+bulletin|n. 公告，简报
+press release|n. 新闻稿
+circulation|n. 发行量；循环
+readership|n. 读者群
+censor|v. 审查
+sensational|adj. 耸人听闻的
+sensationalism|n. 哗众取宠
+exaggerate|v. 夸大
+distort|v. 歪曲
+hoax|n. 骗局
+rumour|n. 谣言
+gossip|n. 八卦
+paparazzi|n. 狗仔队
+publicity|n. 宣传，知名度
+publicize|v. 宣传
+commercial|n. 商业广告
+billboard|n. 广告牌
+slogan|n. 口号
+sponsorship|n. 赞助
+outlet|n. 媒体机构；出口
+anonymity|n. 匿名
+pseudonym|n. 笔名，假名
+intrusive|adj. 侵扰的
+invasive|adj. 侵入性的
+investigative|adj. 调查性的
+scoop|n. 独家新闻
+exclusive|n. 独家报道
+anecdote|n. 轶事
+subtitle|n. 字幕
+dub|v. 配音
+spokesperson|n. 发言人
+commentator|n. 评论员
+pundit|n. 权威评论员
+presenter|n. 主持人
+eloquent|adj. 雄辩的
+articulate|adj. 善于表达的
+persuasive|adj. 有说服力的
+monologue|n. 独白
+controversy|n. 争议
+provocative|adj. 挑衅的
+inflammatory|adj. 煽动性的
+credible|adj. 可信的
+credibility|n. 可信度
+dubious|adj. 可疑的
+authenticate|v. 鉴定，认证
+disseminate|v. 传播
+circulate|v. 流传，循环
+convey|v. 传达
+correspondence|n. 通信
+periodical|n. 期刊
+quarterly|n. 季刊
+obituary|n. 讣告
+prime time|n. 黄金时段
+sitcom|n. 情景喜剧
+soap opera|n. 肥皂剧
+sequel|n. 续集
+trailer|n. 预告片
+blockbuster|n. 大片
+box office|n. 票房
+clickbait|n. 标题党
+echo chamber|n. 回音室效应
+disinformation|n. 虚假信息
+off the record|adj. 不公开的
+allege|v. 声称，指控
+allegation|n. 指控
+alleged|adj. 所谓的
+insinuate|v. 暗示，影射
+allude|v. 暗指
+connotation|n. 言外之意
+jargon|n. 行话
+slang|n. 俚语
+colloquial|adj. 口语的
+cliché|n. 陈词滥调
+buzzword|n. 流行词
+# 雅思·城市与交通
+metropolis|n. 大都市
+metropolitan|adj. 大都市的
+suburb|n. 郊区
+suburban|adj. 郊区的
+outskirts|n. 市郊
+urban sprawl|n. 城市扩张
+slum|n. 贫民窟
+ghetto|n. 贫民区
+precinct|n. 区域，管辖区
+residential|adj. 住宅的
+tenant|n. 租户
+dwelling|n. 住所
+skyscraper|n. 摩天大楼
+high-rise|n. 高层建筑
+tenement|n. 廉租公寓
+bungalow|n. 平房
+cottage|n. 小屋，村舍
+mansion|n. 豪宅
+condominium|n. 共管公寓
+penthouse|n. 顶层公寓
+cellar|n. 地窖
+attic|n. 阁楼
+loft|n. 阁楼
+porch|n. 门廊
+patio|n. 露台
+corridor|n. 走廊
+staircase|n. 楼梯
+storey|n. 楼层
+scaffold|n. 脚手架
+pillar|n. 柱子
+arch|n. 拱门
+dome|n. 圆顶
+spire|n. 尖塔
+tile|n. 瓷砖，瓦
+cement|n. 水泥
+timber|n. 木材
+ventilation|n. 通风
+plumbing|n. 管道系统
+drainage|n. 排水
+sewer|n. 下水道
+renovate|v. 翻新
+renovation|n. 翻新
+refurbish|v. 整修
+demolish|v. 拆除
+demolition|n. 拆除
+dilapidated|adj. 破旧的
+derelict|adj. 废弃的
+shabby|adj. 破旧的
+spacious|adj. 宽敞的
+cramped|adj. 狭窄拥挤的
+congested|adj. 拥堵的
+congestion|n. 拥堵
+gridlock|n. 交通大堵塞
+commuter|n. 通勤者
+pedestrian|n. 行人
+pavement|n. 人行道(英)
+zebra crossing|n. 斑马线
+junction|n. 交叉路口
+flyover|n. 立交桥
+overpass|n. 天桥
+underpass|n. 地下通道
+ring road|n. 环路
+kerb|n. 路缘
+toll|n. 通行费；代价
+motorway|n. 高速公路
+avenue|n. 大街
+boulevard|n. 林荫大道
+alley|n. 小巷
+cul-de-sac|n. 死胡同
+automobile|n. 汽车
+tram|n. 有轨电车
+carriage|n. 车厢，马车
+ferry|n. 渡轮
+vessel|n. 船只；容器
+locomotive|n. 火车头
+runway|n. 跑道
+depot|n. 车库，仓库
+transit|n. 运输，过境
+fare|n. 车费
+carpool|v. 拼车
+hitchhike|v. 搭便车
+exhaust|n. 尾气
+recreational|adj. 娱乐的
+leisure|n. 休闲
+plaza|n. 广场
+fountain|n. 喷泉
+zoning|n. 分区规划
+gentrification|n. 士绅化
+regeneration|n. 更新，再生
+overcrowded|adj. 过度拥挤的
+vicinity|n. 附近
+proximity|n. 邻近
+adjoining|adj. 毗邻的
+# 雅思·心理与性格
+temperament|n. 气质，性情
+disposition|n. 性情，倾向
+trait|n. 特征
+introvert|n. 内向的人
+extrovert|n. 外向的人
+sociable|adj. 好交际的
+gregarious|adj. 爱交际的
+reserved|adj. 内敛的
+timid|adj. 胆小的
+bashful|adj. 害羞的
+assertive|adj. 坚定自信的
+arrogant|adj. 傲慢的
+conceited|adj. 自负的
+humility|n. 谦逊
+modest|adj. 谦虚的；适度的
+sincerity|n. 真诚
+hypocrite|n. 伪君子
+hypocrisy|n. 虚伪
+cunning|adj. 狡猾的
+deceitful|adj. 欺诈的
+treacherous|adj. 背信弃义的
+stingy|adj. 小气的
+altruistic|adj. 利他的
+altruism|n. 利他主义
+compassion|n. 同情
+compassionate|adj. 有同情心的
+empathy|n. 共情
+sympathetic|adj. 同情的
+considerate|adj. 体贴的
+tolerant|adj. 宽容的
+lenient|adj. 宽大的
+stern|adj. 严厉的
+ruthless|adj. 无情的
+callous|adj. 冷酷无情的
+hostile|adj. 敌对的
+hostility|n. 敌意
+belligerent|adj. 好斗的
+irritable|adj. 易怒的
+irritate|v. 激怒
+agitated|adj. 焦虑不安的
+restless|adj. 坐立不安的
+impulsive|adj. 冲动的
+reckless|adj. 鲁莽的
+wary|adj. 警惕的
+vigilant|adj. 警觉的
+sceptical|adj. 怀疑的
+cynical|adj. 愤世嫉俗的
+pessimistic|adj. 悲观的
+melancholy|n. 忧郁
+gloomy|adj. 阴郁的
+sorrow|n. 悲伤
+grief|n. 悲痛
+grieve|v. 悲伤
+mourn|v. 哀悼
+despair|n. 绝望
+anguish|n. 极度痛苦
+agony|n. 剧痛
+distress|n. 痛苦，困境
+dread|v. 恐惧
+phobia|n. 恐惧症
+trauma|n. 创伤
+traumatic|adj. 创伤性的
+resilient|adj. 有韧性的
+resilience|n. 韧性
+composed|adj. 镇定的
+serene|adj. 宁静的
+tranquil|adj. 平静的
+content|adj. 满足的
+contentment|n. 满足
+elated|adj. 兴高采烈的
+ecstatic|adj. 狂喜的
+euphoria|n. 极度兴奋
+exhilarating|adj. 令人振奋的
+zeal|n. 热情
+zealous|adj. 热心的
+ardent|adj. 热烈的
+avid|adj. 热衷的
+keen|adj. 热衷的，敏锐的
+indifferent|adj. 漠不关心的
+apathy|n. 冷漠
+apathetic|adj. 冷漠的
+nonchalant|adj. 若无其事的
+envy|n. 嫉妒
+resent|v. 怨恨
+resentment|n. 怨恨
+grudge|n. 积怨
+contempt|n. 蔑视
+disdain|n. 鄙视
+scorn|n. 轻蔑
+loathe|v. 厌恶
+detest|v. 憎恶
+remorse|n. 懊悔
+humiliate|v. 羞辱
+nostalgia|n. 怀旧
+nostalgic|adj. 怀旧的
+sentimental|adj. 多愁善感的
+affection|n. 喜爱
+intimate|adj. 亲密的
+solitude|n. 独处
+alienate|v. 使疏远
+self-esteem|n. 自尊
+insecure|adj. 缺乏安全感的
+inferiority|n. 自卑
+ego|n. 自我
+conscience|n. 良心
+subconscious|adj. 潜意识的
+instinct|n. 本能
+impulse|n. 冲动
+motive|n. 动机
+mindset|n. 心态
+tenacious|adj. 顽强的
+eccentric|adj. 古怪的
+quirky|adj. 古怪有趣的
+witty|adj. 机智风趣的
+# 雅思·学术动词
+abate|v. 减弱
+abbreviate|v. 缩写
+abstain|v. 戒除，弃权
+accentuate|v. 强调
+acclimatize|v. 适应环境
+accommodate|v. 容纳，适应
+adhere|v. 遵守，粘附
+administer|v. 管理，施用
+affirm|v. 肯定，断言
+aggravate|v. 加重，激怒
+allot|v. 分配
+amass|v. 积累
+appraise|v. 评估
+ascribe|v. 归因于
+aspire|v. 渴望
+avert|v. 避免，转移
+bestow|v. 授予
+cease|v. 停止
+coincide|v. 巧合，一致
+collide|v. 碰撞
+commence|v. 开始
+compel|v. 迫使
+comprise|v. 由…组成
+conceal|v. 隐藏
+conceive|v. 构想
+concur|v. 同意
+confer|v. 授予，商议
+confine|v. 限制
+conform|v. 遵从，符合
+confront|v. 面对
+consolidate|v. 巩固，合并
+constitute|v. 构成
+contemplate|v. 沉思，考虑
+contend|v. 主张，竞争
+counteract|v. 抵消
+decipher|v. 破译
+deduce|v. 推断
+deem|v. 认为
+defy|v. 违抗
+depict|v. 描绘
+deprive|v. 剥夺
+designate|v. 指定
+deteriorate|v. 恶化
+devise|v. 设计，想出
+diminish|v. 减少
+discern|v. 辨别
+disclose|v. 披露
+disperse|v. 分散
+displace|v. 取代，迫使离开
+disprove|v. 证明…错误
+dissipate|v. 消散
+divert|v. 转移
+dwell on|v. 老是想着
+elevate|v. 提升
+embark|v. 开始，登船
+embody|v. 体现
+empower|v. 赋权
+encompass|v. 包含
+endeavour|v. 努力
+endure|v. 忍受，持续
+enrich|v. 丰富
+ensue|v. 接着发生
+envisage|v. 设想
+eradicate|v. 根除
+erect|v. 竖立，建造
+escalate|v. 升级，加剧
+evade|v. 逃避
+evoke|v. 唤起
+excel|v. 擅长
+exert|v. 施加，运用
+fluctuate|v. 波动
+foresee|v. 预见
+fulfil|v. 履行，实现
+garner|v. 获得
+harbour|v. 怀有；n. 港口
+heighten|v. 加强
+illuminate|v. 阐明，照亮
+immerse|v. 沉浸
+impair|v. 损害
+implicate|v. 牵连，暗示
+incur|v. 招致
+inflict|v. 使遭受
+inhibit|v. 抑制
+instigate|v. 煽动，发起
+intensify|v. 加剧
+interfere|v. 干涉
+intimidate|v. 恐吓
+lament|v. 哀叹
+linger|v. 逗留，徘徊
+manifest|v. 显现
+mediate|v. 调解
+mobilize|v. 动员
+neglect|v. 忽视
+nullify|v. 使无效
+oblige|v. 迫使，帮忙
+obscure|v. 遮蔽；adj. 晦涩的
+originate|v. 起源
+outweigh|v. 比…重要
+overlook|v. 忽视；俯瞰
+oversee|v. 监督
+overshadow|v. 使黯然失色
+overtake|v. 超过
+penetrate|v. 穿透
+perpetuate|v. 使持续
+pertain|v. 关于，适用
+plunge|v. 骤降，跳入
+ponder|v. 思索
+portray|v. 描绘
+predominate|v. 占主导
+presume|v. 推定
+prevail|v. 盛行，获胜
+proclaim|v. 宣告
+prolong|v. 延长
+propel|v. 推动
+provoke|v. 激起，挑衅
+rationalize|v. 合理化
+reap|v. 收获
+rebound|v. 反弹
+recede|v. 后退，减弱
+recount|v. 叙述
+refrain|v. 克制
+relieve|v. 缓解
+renounce|v. 放弃
+repel|v. 击退，排斥
+repress|v. 压抑，镇压
+resemble|v. 像
+reside|v. 居住
+restrain|v. 抑制
+revere|v. 尊敬
+revive|v. 复兴，苏醒
+solicit|v. 征求
+spur|v. 激励，促进
+stipulate|v. 规定
+subside|v. 平息，下沉
+succumb|v. 屈服
+sustain|v. 维持，遭受
+undergo|v. 经历
+undertake|v. 承担
+unveil|v. 揭幕，公布
+uphold|v. 维护，支持
+wane|v. 衰落
+withstand|v. 经受住
+# 雅思·学术形容词
+abundant|adj. 丰富的
+adept|adj. 熟练的
+adverse|adj. 不利的
+ample|adj. 充足的
+analogous|adj. 类似的
+apt|adj. 恰当的
+austere|adj. 朴素的，严厉的
+banal|adj. 平庸的
+blatant|adj. 明目张胆的
+bleak|adj. 暗淡的，荒凉的
+blunt|adj. 直率的，钝的
+brisk|adj. 轻快的
+capricious|adj. 反复无常的
+colossal|adj. 巨大的
+compelling|adj. 令人信服的
+conceivable|adj. 可想象的
+conducive|adj. 有助于…的
+conspicuous|adj. 显眼的
+copious|adj. 大量的
+crude|adj. 粗糙的
+decisive|adj. 决定性的
+deficient|adj. 缺乏的
+definitive|adj. 最终的，权威的
+deliberate|adj. 故意的
+devoid|adj. 缺乏的
+discreet|adj. 谨慎的
+drastic|adj. 剧烈的
+eligible|adj. 有资格的
+eminent|adj. 杰出的
+enigmatic|adj. 神秘难解的
+ephemeral|adj. 短暂的
+erroneous|adj. 错误的
+esoteric|adj. 深奥的
+exorbitant|adj. 过高的(价格)
+extraneous|adj. 无关的
+flawed|adj. 有缺陷的
+flimsy|adj. 站不住脚的
+futile|adj. 徒劳的
+grim|adj. 严峻的
+gruelling|adj. 累人的
+haphazard|adj. 杂乱无章的
+hefty|adj. 巨额的，沉重的
+immense|adj. 巨大的
+impeccable|adj. 无可挑剔的
+imperative|adj. 必要的
+implausible|adj. 难以置信的
+incessant|adj. 不停的
+incidental|adj. 附带的
+inept|adj. 笨拙的
+inexorable|adj. 不可阻挡的
+innate|adj. 天生的
+insatiable|adj. 贪得无厌的
+intermittent|adj. 间歇的
+invaluable|adj. 极宝贵的
+irrevocable|adj. 不可撤销的
+judicious|adj. 明智的
+laborious|adj. 费力的
+lofty|adj. 崇高的，高耸的
+lucid|adj. 清晰易懂的
+mandatory|adj. 强制的
+meagre|adj. 微薄的
+momentous|adj. 重大的
+notorious|adj. 臭名昭著的
+onerous|adj. 繁重的
+ostentatious|adj. 炫耀的
+outright|adj. 完全的，公然的
+overt|adj. 公开的
+paramount|adj. 至关重要的
+peripheral|adj. 外围的，次要的
+perpetual|adj. 永久的
+pertinent|adj. 相关的
+pivotal|adj. 关键的
+potent|adj. 强有力的
+predominant|adj. 主要的
+prevalent|adj. 普遍的
+profound|adj. 深刻的
+prolific|adj. 多产的
+prominent|adj. 突出的，著名的
+prone|adj. 易于…的
+provisional|adj. 临时的
+quaint|adj. 古雅的
+relentless|adj. 不懈的，无情的
+resolute|adj. 坚决的
+rigid|adj. 僵硬的，严格的
+scant|adj. 不足的
+scarce|adj. 稀缺的
+sheer|adj. 纯粹的，陡峭的
+sluggish|adj. 迟缓的
+sole|adj. 唯一的
+solemn|adj. 庄严的
+steadfast|adj. 坚定的
+strenuous|adj. 费力的
+superfluous|adj. 多余的
+tentative|adj. 暂定的
+transient|adj. 短暂的
+turbulent|adj. 动荡的
+unanimous|adj. 一致同意的
+unparalleled|adj. 无与伦比的
+utmost|adj. 极度的
+vague|adj. 模糊的
+verbose|adj. 冗长的
+vibrant|adj. 充满活力的
+vigorous|adj. 精力充沛的
+volatile|adj. 易变的
+vulnerable|adj. 脆弱的，易受伤的
+# 雅思·学术名词
+abundance|n. 丰富
+adversity|n. 逆境
+affinity|n. 亲和力，喜爱
+allegiance|n. 忠诚
+apex|n. 顶点
+aspiration|n. 抱负
+blueprint|n. 蓝图
+breadth|n. 广度
+brink|n. 边缘
+calibre|n. 水准，才干
+cohesion|n. 凝聚力
+compulsion|n. 强迫，冲动
+contention|n. 争论，论点
+continuum|n. 连续体
+cue|n. 提示，线索
+deficiency|n. 缺乏，缺陷
+demeanour|n. 举止
+detriment|n. 损害
+discretion|n. 酌情权；谨慎
+doctrine|n. 教义，学说
+drawback|n. 缺点
+essence|n. 本质
+ethos|n. 精神特质
+facet|n. 方面
+faction|n. 派别
+feat|n. 壮举
+flaw|n. 缺陷
+hallmark|n. 标志，特征
+hazard|n. 危险
+hindsight|n. 事后聪明
+hurdle|n. 障碍
+impediment|n. 障碍
+inclination|n. 倾向
+influx|n. 涌入
+integrity|n. 正直；完整性
+interim|n. 过渡期
+intricacy|n. 错综复杂
+juncture|n. 关头，时刻
+layman|n. 外行
+liaison|n. 联络
+limelight|n. 公众焦点
+malice|n. 恶意
+nuance|n. 细微差别
+obligation|n. 义务
+onus|n. 责任
+outlook|n. 前景，观点
+outset|n. 开端
+parity|n. 平等，对等
+pinnacle|n. 顶峰
+precedent|n. 先例
+predisposition|n. 倾向
+pretext|n. 借口
+prospect|n. 前景
+pursuit|n. 追求
+realm|n. 领域
+remnant|n. 残余
+resurgence|n. 复苏
+rift|n. 裂痕
+rigour|n. 严谨
+setback|n. 挫折
+shortfall|n. 缺口，不足
+snag|n. 小障碍
+stance|n. 立场
+standpoint|n. 立场，观点
+vantage point|n. 有利视角
+verge|n. 边缘
+vigour|n. 活力
+windfall|n. 意外之财
+yardstick|n. 衡量标准
+abyss|n. 深渊
+accord|n. 协议，一致
+adherence|n. 遵守
+antidote|n. 解药，对策
+backdrop|n. 背景
+backlash|n. 强烈反对
+bane|n. 祸根
+boon|n. 恩惠，益处
+brunt|n. 主要冲击
+clout|n. 影响力
+conduit|n. 渠道，导管
+cornerstone|n. 基石
+crackdown|n. 严厉打击
+deadlock|n. 僵局
+stalemate|n. 僵局
+impasse|n. 僵局
+disarray|n. 混乱
+fallout|n. 负面后果
+foothold|n. 立足点
+forefront|n. 最前沿
+gimmick|n. 噱头
+groundwork|n. 基础工作
+hotbed|n. 温床
+knack|n. 诀窍，天赋
+lapse|n. 失误，间隔
+mainstay|n. 支柱
+mishap|n. 小事故
+outcry|n. 强烈抗议
+ordeal|n. 磨难
+plight|n. 困境
+ploy|n. 计策
+quirk|n. 怪癖，巧合
+respite|n. 喘息，暂缓
+safeguard|n. 保障
+scourge|n. 祸害
+showdown|n. 摊牌，决战
+stepping stone|n. 垫脚石
+stronghold|n. 据点
+stumbling block|n. 绊脚石
+testament|n. 证明
+tipping point|n. 临界点
+upshot|n. 结果
+uptake|n. 采用率，吸收
+vestige|n. 残留，痕迹
+# 雅思·饮食与日用
+culinary|adj. 烹饪的
+gourmet|n. 美食家
+delicacy|n. 美味佳肴
+staple|n. 主食；adj. 主要的
+condiment|n. 调味品
+seasoning|n. 调料
+savoury|adj. 咸香的
+bland|adj. 清淡无味的
+tangy|adj. 酸爽的
+stale|adj. 不新鲜的
+rancid|adj. 变质发臭的
+ripe|adj. 成熟的
+tender|adj. 嫩的；温柔的
+crispy|adj. 脆的
+crunchy|adj. 松脆的
+greasy|adj. 油腻的
+succulent|adj. 多汁的
+appetizing|adj. 开胃的
+palatable|adj. 可口的
+edible|adj. 可食用的
+perishable|adj. 易腐的
+preservative|n. 防腐剂
+additive|n. 添加剂
+beverage|n. 饮料
+brew|v. 酿造，冲泡
+simmer|v. 炖，煨
+stew|n. 炖菜
+roast|v. 烤
+grill|v. 烧烤
+stir-fry|v. 炒
+marinate|v. 腌制
+pickle|n. 腌菜
+knead|v. 揉(面)
+dough|n. 面团
+batter|n. 面糊
+whisk|v. 搅打
+grate|v. 磨碎
+peel|v. 削皮
+dice|v. 切丁
+mince|v. 剁碎；n. 肉末
+garnish|n. 装饰菜
+portion|n. 一份
+leftover|n. 剩菜
+appetizer|n. 开胃菜
+cutlery|n. 餐具
+utensil|n. 器具
+crockery|n. 陶瓷餐具
+saucepan|n. 炖锅
+ladle|n. 长柄勺
+spatula|n. 锅铲
+colander|n. 滤盆
+chopping board|n. 砧板
+cupboard|n. 橱柜
+pantry|n. 食品储藏室
+faucet|n. 水龙头(美)
+drain|n. 下水口；v. 排水
+detergent|n. 洗涤剂
+bleach|n. 漂白剂
+sponge|n. 海绵
+mop|n. 拖把
+broom|n. 扫帚
+dustpan|n. 簸箕
+laundry|n. 待洗衣物
+tumble dryer|n. 滚筒烘干机
+hanger|n. 衣架
+wardrobe|n. 衣柜
+drawer|n. 抽屉
+mattress|n. 床垫
+quilt|n. 被子
+linen|n. 亚麻布，床单
+blind|n. 百叶窗
+rug|n. 小地毯
+cushion|n. 靠垫
+stool|n. 凳子
+socket|n. 插座
+extension lead|n. 接线板
+torch|n. 手电筒(英)
+screwdriver|n. 螺丝刀
+spanner|n. 扳手
+pliers|n. 钳子
+stapler|n. 订书机
+toiletries|n. 洗漱用品
+razor|n. 剃须刀
+nail clippers|n. 指甲钳
+bin liner|n. 垃圾袋
+wrapper|n. 包装纸
+cling film|n. 保鲜膜
+tin foil|n. 锡纸
+lid|n. 盖子
+jug|n. 壶
+flask|n. 保温瓶，烧瓶
+saucer|n. 茶碟
+tray|n. 托盘
+# 雅思·图表与趋势
+surge|v. 激增
+rocket|v. 飞涨
+skyrocket|v. 猛涨
+dip|v. 小幅下降
+tumble|v. 暴跌
+taper off|v. 逐渐减少
+level off|v. 趋于平稳
+hover|v. 徘徊在
+bottom out|v. 触底
+upturn|n. 好转
+abrupt|adj. 突然的
+swift|adj. 迅速的
+twofold|adj. 两倍的
+triple|v. 增至三倍
+quadruple|v. 增至四倍
+halve|v. 减半
+bulk|n. 大部分
+discernible|adj. 可辨别的
+pronounced|adj. 明显的
+striking|adj. 显著的
+outnumber|v. 数量上超过
+outstrip|v. 超过
+lag behind|v. 落后
+on a par with|与…同等`;
+
+const MINE = '我添加的';
+const PER_PAGE = 500;
+const key = w => w.trim().toLowerCase();
+const base = [], catNames = [];
+{
+  let cat = '';
+  const seen = new Set();
+  for (const line of DATA.split('\n')) {
+    if (!line) continue;
+    if (line[0] === '#') { cat = line.slice(1).trim(); catNames.push(cat); continue; }
+    const i = line.indexOf('|');
+    if (i < 1) continue;
+    const w = line.slice(0, i).trim(), m = line.slice(i + 1).trim();
+    if (seen.has(key(w))) continue;
+    seen.add(key(w));
+    base.push({ w, m, cat });
+  }
+}
+
+/* ---------- 状态 ---------- */
+const STORE = 'shengciben-v2';
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+if (!saved) {                       // 从第一版带过来：自己加的词保留，并放进生词本
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem('shengciben-v1')); } catch (e) {}
+  const custom = (old && old.custom) || [];
+  saved = { custom, book: custom.map(c => key(c.w)), accent: old && old.accent };
+}
+const state = {
+  book: new Set(saved.book || []),        // 生词本里的词（点过释义的 + 自己加的）
+  custom: saved.custom || [],             // 自己添加的 {w, m}
+  accent: saved.accent === 'uk' ? 'uk' : 'us',
+  size: Number.isInteger(saved.size) ? Math.min(3, Math.max(0, saved.size)) : (matchMedia('(max-width: 760px)').matches ? 1 : 0),
+  synth: saved.synth === true,           // 录音放不了时是否允许用合成语音（默认不用）
+  view: 'all', cat: '', q: '', page: 0,
+  showAll: false, flipped: new Set(), order: null
+};
+function saveLocal() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      book: [...state.book], custom: state.custom, accent: state.accent, size: state.size, synth: state.synth
+    }));
+  } catch (e) {}
+}
+
+/* 生词本的每次改动都走 mutate：先改本地，再同步到账号（如果这个页面支持） */
+let ref = null, synced = false, syncTimer = 0, writing = Promise.resolve();
+const early = [];                   // 账号数据读回来之前做的改动，读回后重放
+function mutate(fn) {
+  fn();
+  saveLocal();
+  if (synced) schedulePush(); else early.push(fn);
+}
+function schedulePush() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    if (!ref) return;
+    const doc = { book: [...state.book], custom: state.custom.map(c => ({ w: c.w, m: c.m || '' })) };
+    writing = writing.then(() => ref.set(doc)).then(
+      () => setSync('生词本已同步到你的账号'),
+      () => setSync('同步失败，改动暂时只存在这个浏览器里', true));
+  }, 900);
+}
+function setSync(text, warn) {
+  const el = $('syncState');
+  el.textContent = text;
+  el.classList.toggle('warn', !!warn);
+}
+async function initSync() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const r = db.doc('data/users/' + id + '/notebook');
+    const snap = await r.get();
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;   // 还不能确定账号里有没有数据，先不动
+    const hadEarly = early.length > 0;
+    if (snap.exists) {
+      const d = snap.data() || {};
+      state.book = new Set((d.book || []).map(String));
+      state.custom = (d.custom || []).filter(c => c && c.w).map(c => ({ w: String(c.w), m: String(c.m || '') }));
+      early.forEach(fn => fn());
+    }
+    early.length = 0;
+    ref = r; synced = true;
+    saveLocal(); render();
+    setSync('生词本已同步到你的账号');
+    if (hadEarly || (!snap.exists && (state.book.size || state.custom.length))) schedulePush();
+  } catch (e) { /* 留在本地模式 */ }
+}
+
+const mq = matchMedia('(max-width: 760px)');          // 手机：单列或两列，上下滚动
+const SIZES_D = [null, 12, 14, 16.5];   // 电脑：null = 满屏，按屏幕大小自动算字号
+const SIZES_M = [13, 15, 17, 19.5];
+const sizes = () => mq.matches ? SIZES_M : SIZES_D;
+const LH = 1.45, MIN_FS = 9, MAX_FS = 16, PCT = 0.85;
+
+const $ = id => document.getElementById(id);
+const sheet = $('sheet'), grid = $('grid'), empty = $('empty');
+let index = new Map();
+let pages = 1;
+
+function words() {
+  const list = base.concat(state.custom.map(c => ({ w: c.w, m: c.m, cat: MINE, custom: true })));
+  index = new Map(list.map(it => [key(it.w), it]));
+  return list;
+}
+
+function rowEl(it) {
+  const k = key(it.w), inbook = state.book.has(k);
+  const open = state.showAll !== state.flipped.has(k);
+  const r = document.createElement('div');
+  r.className = 'row' + (open ? ' open' : '') + (inbook ? ' inbook' : '');
+  r.dataset.k = k;
+
+  const w = document.createElement('button');
+  w.type = 'button'; w.className = 'w'; w.textContent = it.w; w.title = it.w + ' · 点击发音';
+
+  const m = document.createElement('button');
+  m.type = 'button'; m.className = 'm';
+  const s = document.createElement('span');
+  s.textContent = it.m || '（未填释义）';
+  m.append(s);
+  setMeaningLabel(m, it, open);
+
+  const c = document.createElement('button');
+  c.type = 'button'; c.className = 'k'; c.textContent = '★';
+  setStarLabel(c, inbook);
+
+  r.append(w, m, c);
+  return r;
+}
+function setMeaningLabel(btn, it, open) {
+  btn.title = open ? (it.m || '') : '';          // 没揭开时不在悬停提示里泄露答案
+  btn.setAttribute('aria-label', open ? '隐藏释义' : '显示释义并加入生词本');
+}
+function setStarLabel(btn, inbook) {
+  btn.title = inbook ? '移出生词本' : '加入生词本';
+  btn.setAttribute('aria-label', btn.title);
+  btn.setAttribute('aria-pressed', inbook);
+}
+
+/* 估算一行需要多宽（单位 em）：英文约半个字宽，中文一个字宽 */
+const tw = t => { let n = 0; for (const ch of t) n += ch.charCodeAt(0) > 0x2e7f ? 1 : ch === ' ' ? 0.3 : 0.54; return n; };
+const need = it => Math.min(27, Math.max(11, tw(it.w) + tw(it.m || '（未填释义）') * 0.9 + (mq.matches ? 4.6 : 3.2)));
+const sum = a => a.reduce((x, y) => x + y, 0);
+/* 每一列按自己那一列的词来定宽度：短语多的列宽一些，短词多的列窄一些 */
+function colNeeds(needs, rows) {
+  const out = [];
+  for (let i = 0; i < needs.length; i += rows) {
+    const col = needs.slice(i, i + rows).sort((a, b) => a - b);
+    out.push(col[Math.min(col.length - 1, Math.floor(col.length * PCT))]);
+  }
+  return out;
+}
+/* 这一页怎么排：满屏模式下挑一个让字最大的列数；放不下或手动调大字号时改为上下滚动 */
+function layout(slice) {
+  const n = Math.max(1, slice.length), W = sheet.clientWidth, H = sheet.clientHeight;
+  const needs = slice.length ? slice.map(need) : [14];
+  const fixed = fs => {
+    const rowH = mq.matches ? Math.max(40, Math.round(fs * 2.5)) : Math.round(fs * LH + 2);
+    const minRows = Math.max(1, Math.floor(H / rowH));
+    let pick = null;
+    for (let c = 1; c <= 40; c++) {
+      const rows = Math.max(Math.ceil(n / c), minRows);
+      const cn = colNeeds(needs, rows);
+      if (pick && sum(cn) * fs > W) break;
+      pick = { fit: false, fs, rows, rowH, cn };
+      if (rows === minRows) break;
+    }
+    return pick;
+  };
+  if (sizes()[state.size]) return fixed(sizes()[state.size]);
+  let best = null;
+  for (let c = 1; c <= 40; c++) {
+    const rows = Math.ceil(n / c), cn = colNeeds(needs, rows);
+    const fs = Math.min(H / rows / LH, W / sum(cn));
+    if (!best || fs > best.fs) best = { fit: true, fs, rows, cn };
+  }
+  if (best.fs < MIN_FS) return fixed(MIN_FS);
+  if (best.fs > MAX_FS) return fixed(MAX_FS);
+  return best;
+}
+
+function counts(all) {
+  $('nAll').textContent = all.length;
+  $('nBook').textContent = all.filter(it => state.book.has(key(it.w))).length;
+}
+
+function render() {
+  const all = words();
+  counts(all);
+
+  const viewList = state.view === 'book' ? all.filter(it => state.book.has(key(it.w))) : all;
+  const names = catNames.concat(state.custom.length ? [MINE] : []);
+  if (state.cat && !names.includes(state.cat)) state.cat = '';
+  const per = new Map();
+  for (const it of viewList) per.set(it.cat, (per.get(it.cat) || 0) + 1);
+  const sel = $('cat');
+  sel.replaceChildren(new Option('全部分类 · ' + viewList.length, ''),
+    ...names.map(n => new Option(n + ' · ' + (per.get(n) || 0), n)));
+  sel.value = state.cat;
+
+  const q = state.q.trim().toLowerCase();
+  let list = viewList.filter(it =>
+    (!state.cat || it.cat === state.cat) &&
+    (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q)));
+  if (state.order) list = list.slice().sort((a, b) => rank(a) - rank(b));
+
+  pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  state.page = Math.min(Math.max(0, state.page), pages - 1);
+  const slice = list.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
+
+  const L = layout(slice);
+  const stretch = mq.matches || sum(L.cn) * L.fs >= sheet.clientWidth * 0.75;      // 电脑上词少时不把几列硬拉满整屏
+  sheet.classList.toggle('scroll', !L.fit);
+  grid.className = state.view + (mq.matches ? ' touch' : '');
+  grid.style.setProperty('--rowh', (L.rowH || 0) + 'px');
+  grid.style.setProperty('--fs', L.fs + 'px');
+  grid.style.gridTemplateColumns = L.cn.map(x => stretch ? `minmax(0, ${x.toFixed(2)}fr)` : x.toFixed(2) + 'em').join(' ');
+  grid.style.gridTemplateRows = L.fit ? `repeat(${L.rows}, minmax(0, 1fr))` : `repeat(${L.rows}, ${L.rowH}px)`;
+  grid.style.height = L.fit ? '100%' : (L.rows * L.rowH) + 'px';
+  grid.replaceChildren(...slice.map(rowEl));
+
+  empty.style.display = list.length ? 'none' : 'flex';
+  if (!list.length) {
+    empty.textContent = q || state.cat ? '没有符合条件的单词，换个分类或清空搜索试试。'
+      : state.view === 'book' ? '生词本还是空的。到“全部”里点一下不认识的词右边的灰条，它就会收进来。'
+      : '词库是空的。';
+  }
+
+  $('pageInfo').textContent = `第 ${state.page + 1} / ${pages} 页 · 本页 ${slice.length} 词 · 共 ${list.length} 词`;
+  $('prev').disabled = state.page === 0;
+  $('next').disabled = state.page >= pages - 1;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  $('revealAll').setAttribute('aria-pressed', state.showAll);
+  $('revealAll').textContent = state.showAll ? '隐藏全部释义' : '显示全部释义';
+  $('shuffle').setAttribute('aria-pressed', !!state.order);
+  $('accent').textContent = state.accent === 'uk' ? '英音' : '美音';
+  $('fit').setAttribute('aria-pressed', !mq.matches && state.size === 0);
+  $('smaller').disabled = state.size === 0;
+  $('larger').disabled = state.size === 3;
+  $('synth').setAttribute('aria-pressed', state.synth);
+  if (state.synth) $('synth').hidden = false;
+}
+function rank(it) {
+  const k = key(it.w);
+  if (!state.order.has(k)) state.order.set(k, Math.random());
+  return state.order.get(k);
+}
+
+/* ---------- 发音：只放录音。先有道词典，有道放不出来就依次换备用源；不自动用合成语音 ---------- */
+const enc = encodeURIComponent;
+const SOURCES = [
+  { name: '有道词典', host: 'dict.youdao.com', accent: true,
+    get: (w, uk) => 'https://dict.youdao.com/dictvoice?audio=' + enc(w) + '&type=' + (uk ? 1 : 2) },
+  { name: 'Google 词典（牛津录音）', host: 'ssl.gstatic.com', wordsOnly: true, accent: true,
+    get: (w, uk) => 'https://ssl.gstatic.com/dictionary/static/sounds/oxford/' + enc(w.toLowerCase()) + '--_' + (uk ? 'gb' : 'us') + '_1.mp3' },
+  { name: 'Free Dictionary（维基词典录音）', host: 'api.dictionaryapi.dev', wordsOnly: true,
+    get: async (w, uk) => {
+      const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + enc(w.toLowerCase()));
+      if (!r.ok) throw new Error('none');
+      const urls = (await r.json()).flatMap(e => e.phonetics || []).map(p => p.audio).filter(u => /^https:\/\//.test(u || ''));
+      if (!urls.length) throw new Error('none');
+      return urls.find(u => (uk ? /-uk\.mp3$/ : /-us\.mp3$/).test(u)) || urls[0];
+    } }
+];
+const player = new Audio();
+const blockedHosts = new Set();     // 被页面安全策略拦掉的音频来源（Claude 的在线页面会拦所有外部音频）
+let playToken = 0, markTimer = 0, tts = null;
+document.addEventListener('securitypolicyviolation', e => {
+  try { blockedHosts.add(new URL(e.blockedURI).host); } catch (err) {}
+});
+if (window.claude && window.claude.use) {
+  Promise.resolve(claude.use('tts')).then(t => { tts = t; }).catch(() => {});
+}
+const accentName = () => state.accent === 'uk' ? '英音' : '美音';
+function setAudioState(text, warn) {
+  const el = $('audioState');
+  el.textContent = text;
+  el.classList.toggle('warn', !!warn);
+}
+function playUrl(url, token) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const fin = why => { if (done) return; done = true; clearTimeout(timer); why ? reject(why) : resolve(); };
+    const timer = setTimeout(() => fin('timeout'), 6000);
+    player.onerror = () => fin('error');
+    player.onplaying = () => fin();
+    player.src = url;
+    const p = player.play();
+    if (p) p.catch(err => fin(err && err.name === 'AbortError' ? 'stale' : 'error'));
+  });
+}
+async function speak(word, row) {
+  const token = ++playToken;
+  document.querySelectorAll('.row.playing').forEach(r => r.classList.remove('playing'));
+  row.classList.add('playing');
+  clearTimeout(markTimer);
+  markTimer = setTimeout(() => row.classList.remove('playing'), 1400);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (tts) { try { tts.stop(); } catch (e) {} }
+
+  const uk = state.accent === 'uk';
+  for (const src of SOURCES) {
+    if (blockedHosts.has(src.host)) continue;
+    if (src.wordsOnly && !/^[A-Za-z'-]+$/.test(word)) continue;
+    try {
+      const got = src.get(word, uk);
+      const url = got && got.then ? await got : got;      // 有道是同步拿地址，保证在这次点击里直接开始播放
+      if (token !== playToken) return;
+      await playUrl(url, token);
+      if (token === playToken) setAudioState('发音：' + src.name + (src.accent ? ' · ' + accentName() : ''));
+      return;
+    } catch (why) {
+      if (token !== playToken || why === 'stale') return;
+    }
+  }
+  await new Promise(r => setTimeout(r, 80));              // 等安全策略的拦截通知到齐
+  if (token !== playToken) return;
+  const allBlocked = SOURCES.every(src => blockedHosts.has(src.host));
+  if (allBlocked) $('synth').hidden = false;
+  if (state.synth) return synthSpeak(word, token);
+  setAudioState(allBlocked
+    ? '这个在线页面不允许加载外部音频，有道和备用源都放不了。离线版文件可以；或点“合成语音”临时用电脑语音。'
+    : `没播出“${word}”：有道和备用源都没有它的录音，或者网络不通。`, true);
+}
+function synthSpeak(word, token) {
+  if (tts) {
+    setAudioState('发音：合成语音（Claude）');
+    Promise.resolve(tts.speak(word, { language: 'en' })).catch(() => {
+      if (token === playToken) browserSpeak(word);
+    });
+    return;
+  }
+  browserSpeak(word);
+}
+function browserSpeak(word) {
+  try {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+    u.rate = 0.9;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    setAudioState('发音：合成语音（浏览器） · ' + accentName());
+  } catch (e) {
+    setAudioState('这里播放不了声音。换 Chrome / Edge / Safari 打开试试。', true);
+  }
+}
+
+/* ---------- 交互 ---------- */
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
+  if (!it) return;
+  if (b.classList.contains('w')) {
+    speak(it.w, r);
+  } else if (b.classList.contains('m')) {
+    state.flipped.has(k) ? state.flipped.delete(k) : state.flipped.add(k);
+    const open = state.showAll !== state.flipped.has(k);
+    r.classList.toggle('open', open);
+    setMeaningLabel(b, it, open);
+    if (open && !state.book.has(k)) {              // 看了释义 = 不认识，收进生词本
+      mutate(() => state.book.add(k));
+      r.classList.add('inbook');
+      setStarLabel(r.querySelector('.k'), true);
+      counts(words());
+    }
+  } else {
+    const inbook = state.book.has(k);
+    mutate(() => inbook ? state.book.delete(k) : state.book.add(k));
+    if (state.view === 'book') render();
+    else {
+      r.classList.toggle('inbook', !inbook);
+      setStarLabel(b, !inbook);
+      counts(words());
+    }
+  }
+});
+
+function goto(page) { state.page = page; sheet.scrollTop = 0; render(); }
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  state.view = b.dataset.view; state.flipped.clear(); goto(0);
+}));
+$('cat').addEventListener('change', e => { state.cat = e.target.value; goto(0); });
+$('q').addEventListener('input', e => { state.q = e.target.value; goto(0); });
+$('revealAll').addEventListener('click', () => { state.showAll = !state.showAll; state.flipped.clear(); render(); });
+$('shuffle').addEventListener('click', () => { state.order = state.order ? null : new Map(); goto(0); });
+$('accent').addEventListener('click', () => {
+  state.accent = state.accent === 'uk' ? 'us' : 'uk'; saveLocal(); render();
+});
+function setSize(s) { state.size = Math.min(3, Math.max(0, s)); saveLocal(); render(); }
+mq.addEventListener('change', render);
+$('synth').addEventListener('click', () => { state.synth = !state.synth; saveLocal(); render(); });
+$('fit').addEventListener('click', () => setSize(0));
+$('smaller').addEventListener('click', () => setSize(state.size - 1));
+$('larger').addEventListener('click', () => setSize(state.size + 1));
+
+function turn(d) {
+  const p = Math.min(pages - 1, Math.max(0, state.page + d));
+  if (p !== state.page) goto(p);
+}
+$('prev').addEventListener('click', () => turn(-1));
+$('next').addEventListener('click', () => turn(1));
+addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea, dialog')) return;
+  if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); }
+});
+let wheelLock = 0;
+sheet.addEventListener('wheel', e => {
+  if (sheet.scrollHeight > sheet.clientHeight + 1) return;      // 能滚动时让它正常滚动
+  const now = Date.now();
+  if (Math.abs(e.deltaY) < 20 || now - wheelLock < 400) return;
+  wheelLock = now;
+  turn(e.deltaY > 0 ? 1 : -1);
+}, { passive: true });
+
+let raf = 0;
+new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(sheet);
+
+/* ---------- 添加自己的单词 ---------- */
+const dlg = $('addDlg');
+function drawCustom() {
+  $('customList').replaceChildren(...state.custom.map(c => {
+    const d = document.createElement('div');
+    const s = document.createElement('span');
+    s.textContent = c.w + (c.m ? '　' + c.m : '');
+    const x = document.createElement('button');
+    x.type = 'button'; x.textContent = '删除';
+    x.addEventListener('click', () => {
+      const k = key(c.w);
+      mutate(() => { state.custom = state.custom.filter(o => key(o.w) !== k); state.book.delete(k); });
+      drawCustom(); render();
+    });
+    d.append(s, x);
+    return d;
+  }));
+}
+$('addBtn').addEventListener('click', () => {
+  $('addMsg').textContent = '';
+  drawCustom();
+  dlg.showModal();
+  $('newWord').focus();
+});
+$('addClose').addEventListener('click', () => dlg.close());
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = $('newWord').value.trim(), m = $('newMeaning').value.trim();
+  if (!w) return;
+  const k = key(w);
+  words();
+  if (index.has(k)) {
+    mutate(() => {
+      state.book.add(k);
+      const mine = state.custom.find(c => key(c.w) === k);
+      if (mine && m) mine.m = m;
+    });
+    $('addMsg').textContent = `“${index.get(k).w}”已经在词库里，已收进生词本。`;
+  } else {
+    mutate(() => {
+      if (!state.custom.some(c => key(c.w) === k)) state.custom.push({ w, m });
+      state.book.add(k);
+    });
+    $('addMsg').textContent = `已把“${w}”加入生词本。`;
+  }
+  drawCustom(); render();
+  $('newWord').value = ''; $('newMeaning').value = '';
+  $('newWord').focus();
+});
+
+/* ---------- 启动；页面被新版本刷新时保留当前的视图、分类、搜索和页码 ---------- */
+let started = false;
+function start(d) {
+  if (started) return;
+  started = true;
+  d = d || {};
+  if (d.view === 'book' || d.view === 'all') state.view = d.view;
+  if (typeof d.cat === 'string') state.cat = d.cat;
+  if (typeof d.q === 'string') { state.q = d.q; $('q').value = d.q; }
+  if (Number.isInteger(d.page)) state.page = d.page;
+  render();
+  initSync();
+}
+const hot = window.claude && window.claude.hot;
+try { if (hot && hot.snapshot) hot.snapshot(() => ({ view: state.view, cat: state.cat, q: state.q, page: state.page })); } catch (e) {}
+if (hot && hot.ready) { hot.ready(start); setTimeout(() => start({}), 1500); }
+else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
