@@ -73,7 +73,8 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .m{height:1.35em;line-height:1.35em;padding:0 .35em;border-radius:.25em;background:var(--mask);font-size:.9em;color:var(--ink-2);text-overflow:clip}
 .m:hover{background:var(--mask-h)}
 .m .g{visibility:hidden}
-.m .f,.m .e{display:none}
+.m .f,.m .e,.m .s,.m .x,.m .pic,.m .cr,.m .more{display:none}
+.m{cursor:pointer}
 .row.open .m{position:relative;z-index:1;overflow:visible;background:none;padding-left:0}
 .row.open .m .g{visibility:visible;background:var(--paper);padding-right:.35em;border-radius:.2em}
 .k{width:1.2em;height:1.3em;padding:0;border:0;background:none;color:var(--line);font-size:.95em;line-height:1}
@@ -91,6 +92,11 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 #grid.touch .row.open .m{height:auto;margin:0;padding:9px 0;white-space:normal;line-height:1.45}
 #grid.touch .row.open .m .g{display:block;padding:0;background:none;color:var(--ink);font-weight:500}
 #grid.touch .row.open .m .e{display:block;margin-top:1px;color:var(--accent)}
+#grid.touch .row.open .m .s{display:block;margin-top:4px;padding-left:8px;border-left:3px solid var(--star);color:var(--ink)}
+#grid.touch .row.open .m .x{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--accent);font-size:.9em}
+#grid.touch .row.open .m .more{display:flex}
+#grid.touch .row.open .m .pic{display:block;margin-top:8px;max-width:100%;max-height:170px;border-radius:6px}
+#grid.touch .row.open .m .cr{display:block;margin-top:2px;font-size:.75em;color:var(--ink-2)}
 #grid.touch .row.open .m .f{display:block;margin-top:2px;white-space:pre-line;font-size:.92em}
 
 /* full-entry card (desktop) */
@@ -103,6 +109,17 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 #popSay{height:24px;align-self:center}
 #popGloss{color:var(--accent);font-weight:600}
 #popEn{font-family:var(--serif);font-size:14.5px}
+#popScene{padding-left:8px;border-left:3px solid var(--star)}
+#popImg{height:24px;align-self:center}
+#popImg[hidden]{display:none}
+.more{flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+#popMore{display:flex}
+#popMore[hidden]{display:none}
+.more img{height:78px;max-width:48%;border-radius:5px;object-fit:cover}
+.more .cr{flex-basis:100%;font-size:11px}
+#popPic{display:block;margin-top:8px;max-width:100%;max-height:180px;border-radius:6px}
+#popPic[hidden],#popCr[hidden]{display:none}
+#popCr{display:block;margin-top:2px;font-size:11px;color:var(--ink-2)}
 #popFull{white-space:pre-line;color:var(--ink-2)}
 #popNote{color:var(--ink-2);font-size:12px}
 
@@ -187,9 +204,13 @@ dialog .field{width:100%;height:34px;font-size:14px}
 </footer>
 
 <div id="pop" role="dialog" aria-label="完整释义" hidden>
-  <div class="pw"><strong id="popWord"></strong><span id="popPhon"></span><button type="button" class="btn" id="popSay">发音</button></div>
+  <div class="pw"><strong id="popWord"></strong><span id="popPhon"></span><button type="button" class="btn" id="popImg">看图</button><button type="button" class="btn" id="popSay">发音</button></div>
   <p id="popGloss"></p>
   <p id="popEn"></p>
+  <p id="popScene"></p>
+  <img id="popPic" alt="" hidden>
+  <span id="popCr" hidden>图片来自维基百科</span>
+  <div id="popMore" class="more" hidden></div>
   <p id="popFull"></p>
   <p id="popNote">词典里没有收录更多义项。</p>
 </div>
@@ -218,11 +239,11 @@ const base = [], catNames = [];
 let ready = false;
 function ingest(rows) {
   const seen = new Set();
-  for (const [cat, w, m, p, f, e] of rows) {
+  for (const [cat, w, m, p, f, e, sc, wiki] of rows) {
     if (!catNames.includes(cat)) catNames.push(cat);
     if (seen.has(key(w))) continue;
     seen.add(key(w));
-    base.push({ w, m, p: p || '', f: f || '', e: e || '', cat });
+    base.push({ w, m, p: p || '', f: f || '', e: e || '', s: sc || '', i: wiki || '', cat });
   }
   ready = true;
 }
@@ -337,8 +358,8 @@ function rowEl(it) {
   const w = document.createElement('button');
   w.type = 'button'; w.className = 'w'; w.textContent = it.w; w.title = it.w + ' · 点击发音';
 
-  const m = document.createElement('button');
-  m.type = 'button'; m.className = 'm';
+  const m = document.createElement('div');          // 不用 <button>：里面要放“看图”链接和照片
+  m.className = 'm'; m.tabIndex = 0; m.setAttribute('role', 'button');
   const g = document.createElement('span');
   g.className = 'g';
   g.textContent = it.m || '（未填释义）';
@@ -349,11 +370,22 @@ function rowEl(it) {
     e.textContent = it.e;
     m.append(e);
   }
+  if (it.s) {                                      // 画面句
+    const sc = document.createElement('span');
+    sc.className = 's';
+    sc.textContent = it.s;
+    m.append(sc);
+  }
   if (it.f || it.p) {                              // 完整义项：手机上揭开后直接显示在这一行里
     const f = document.createElement('span');
     f.className = 'f';
     f.textContent = (it.p ? '/' + it.p + '/\n' : '') + (it.f || '');
     m.append(f);
+  }
+  if (canSearchPics(it)) {                         // 看图：在这一行里直接加载几张图，不离开页面
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x'; x.textContent = '看图';
+    m.append(x);
   }
   setMeaningLabel(m, it, open);
 
@@ -365,7 +397,7 @@ function rowEl(it) {
   return r;
 }
 function setMeaningLabel(btn, it, open) {
-  btn.title = open ? [it.m, it.e, it.f].filter(Boolean).join('\n') : '';          // 没揭开时不在悬停提示里泄露答案
+  btn.title = open ? [it.m, it.e, it.s, it.f].filter(Boolean).join('\n') : '';          // 没揭开时不在悬停提示里泄露答案
   btn.setAttribute('aria-label', open ? '隐藏释义' : '显示释义并加入生词本');
 }
 function setStarLabel(btn, inbook) {
@@ -440,7 +472,7 @@ function render() {
   const q = state.q.trim().toLowerCase();
   let list = viewList.filter(it =>
     (!state.cat || it.cat === state.cat) &&
-    (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q) || (it.f || '').includes(q) || (it.e || '').toLowerCase().includes(q)));
+    (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q) || (it.f || '').includes(q) || (it.e || '').toLowerCase().includes(q) || (it.s || '').includes(q)));
   if (state.order) list = list.slice().sort((a, b) => rank(a) - rank(b));
 
   pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -618,6 +650,73 @@ function browserSpeak(word) {
   }
 }
 
+/* ---------- 画面：看图链接，和具体名词的维基百科照片 ---------- */
+const NO_PIC_CATS = new Set(['雅思·健康与医学', '雅思·法律与犯罪']);      // 这些话题搜出来的图可能让人不适，不提供搜图
+const NO_PIC_WORDS = new Set(['massacre', 'genocide', 'plague', 'slavery', 'annihilate', 'persecute', 'persecution', 'martyr',
+  'riot', 'coup', 'extremism', 'famine', 'devour', 'sewage', 'mate', 'breed', 'burial', 'slum', 'ghetto', 'bully', 'harassment']);
+const canSearchPics = it => !!it.i || (!it.custom && !/\s/.test(it.w) && !NO_PIC_CATS.has(it.cat) && !NO_PIC_WORDS.has(key(it.w)));
+const moreCache = new Map();         // 单词 → 搜到的几张图
+async function morePics(w) {
+  if (moreCache.has(w)) return moreCache.get(w);
+  if (blockedHosts.has('en.wikipedia.org')) return null;
+  let out = null;
+  try {
+    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(w) +
+      '&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*');
+    if (r.ok) {
+      const j = await r.json();
+      out = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index)
+        .filter(p => p.thumbnail && /^https:\/\//.test(p.thumbnail.source) && !/\.svg/i.test(p.thumbnail.source))
+        .slice(0, 4).map(p => ({ src: p.thumbnail.source, title: p.title }));
+    }
+  } catch (e) {}
+  if (out) moreCache.set(w, out);
+  return out;
+}
+function fillMore(box, it) {          // 把搜到的图放进 box；手机的行内和电脑的卡片共用
+  box.textContent = '正在找图…';
+  box.hidden = false;
+  return morePics(it.w).then(list => {
+    if (!list) { box.textContent = '图片没加载出来。Claude 里的在线版连不了图片网站，请用 GitHub 上的页面；或检查网络。'; return; }
+    if (!list.length) { box.textContent = '没找到合适的图片（抽象的词通常没有）。'; return; }
+    box.replaceChildren(...list.map(p => {
+      const img = new Image();
+      img.alt = p.title; img.title = p.title; img.referrerPolicy = 'no-referrer'; img.src = p.src;
+      return img;
+    }));
+    const c = document.createElement('span');
+    c.className = 'cr'; c.textContent = '图片来自维基百科，按词搜索，不一定都贴切';
+    box.append(c);
+  });
+}
+const picCache = new Map();          // 维基百科条目名 → 图片地址（没有图则为 null）
+async function picUrl(it) {
+  if (!it.i) return null;
+  if (picCache.has(it.i)) return picCache.get(it.i);
+  if (blockedHosts.has('en.wikipedia.org')) return null;      // Claude 的在线页面不让连外部网站
+  let url = null;
+  try {
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(it.i.replace(/ /g, '_')));
+    if (r.ok) {
+      const j = await r.json();
+      if (j.type === 'standard' && j.thumbnail && /^https:\/\//.test(j.thumbnail.source)) url = j.thumbnail.source;
+    }
+  } catch (e) {}
+  picCache.set(it.i, url);
+  return url;
+}
+function addRowPic(row, m, it) {      // 手机：照片直接放进展开的这一行
+  if (!it.i || m.querySelector('.pic')) return;
+  picUrl(it).then(url => {
+    if (!url || !row.isConnected || !row.classList.contains('open') || m.querySelector('.pic')) return;
+    const img = new Image();
+    img.className = 'pic'; img.alt = it.w + ' 的照片'; img.referrerPolicy = 'no-referrer'; img.src = url;
+    const c = document.createElement('span');
+    c.className = 'cr'; c.textContent = '图片来自维基百科';
+    m.append(img, c);
+  });
+}
+
 /* ---------- 电脑上的完整释义卡片（手机上直接展开在行内） ---------- */
 const pop = $('pop');
 let popKey = null, popRow = null;
@@ -627,18 +726,38 @@ function showPop(row, it) {
   $('popGloss').textContent = it.m || '（未填释义）';
   $('popEn').textContent = it.e || '';
   $('popEn').hidden = !it.e;
+  $('popScene').textContent = it.s || '';
+  $('popScene').hidden = !it.s;
+  $('popImg').hidden = !canSearchPics(it);
+  $('popMore').hidden = true; $('popMore').textContent = '';
+  $('popPic').hidden = true; $('popCr').hidden = true;
+  const k0 = key(it.w);
+  picUrl(it).then(url => {
+    if (!url || popKey !== k0) return;
+    $('popPic').onload = () => { if (popKey === k0 && popRow) placePop(popRow); };
+    $('popPic').alt = it.w + ' 的照片';
+    $('popPic').src = url; $('popPic').hidden = false;
+    $('popCr').hidden = false;
+  });
   $('popFull').textContent = it.f || '';
   $('popFull').hidden = !it.f;
   $('popNote').hidden = !!it.f;
   pop.hidden = false;
+  popKey = k0; popRow = row;
+  placePop(row);
+}
+function placePop(row) {
   const r = row.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let top = r.bottom + 4;
   if (top + ph > innerHeight - 8) top = r.top - ph - 4;
   pop.style.top = Math.max(8, top) + 'px';
   pop.style.left = Math.min(Math.max(8, r.left), innerWidth - pw - 8) + 'px';
-  popKey = key(it.w); popRow = row;
 }
 function hidePop() { pop.hidden = true; popKey = null; popRow = null; }
+$('popImg').addEventListener('click', () => {
+  const it = index.get(popKey), row = popRow;
+  if (it) fillMore($('popMore'), it).then(() => { if (popRow === row && row) placePop(row); });
+});
 $('popSay').addEventListener('click', () => { const it = index.get(popKey); if (it && popRow) speak(it.w, popRow); });
 document.addEventListener('pointerdown', e => {
   if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.m'))) hidePop();
@@ -647,8 +766,20 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
 sheet.addEventListener('scroll', hidePop, { passive: true });
 
 /* ---------- 交互 ---------- */
+grid.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('m')) { e.preventDefault(); e.target.click(); }
+});
 grid.addEventListener('click', e => {
-  const b = e.target.closest('button');
+  const x = e.target.closest('.x');
+  if (x) {                                         // 行内的“看图”：就地加载图片，不折叠这一行，也不离开页面
+    const m = x.closest('.m'), it0 = index.get(x.closest('.row').dataset.k);
+    let box = m.querySelector('.more');
+    if (!box) { box = document.createElement('div'); box.className = 'more'; m.append(box); }
+    if (it0) fillMore(box, it0);
+    return;
+  }
+  if (e.target.closest('.more')) return;
+  const b = e.target.closest('button, .m');
   if (!b) return;
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
   if (!it) return;
@@ -662,6 +793,7 @@ grid.addEventListener('click', e => {
     r.classList.toggle('open', open);
     setMeaningLabel(b, it, open);
     if (open && !mq.matches) showPop(r, it); else hidePop();
+    if (open && mq.matches) addRowPic(r, b, it);
     if (open && !state.book.has(k)) {              // 看了释义 = 不认识，收进生词本
       mutate(() => state.book.add(k));
       r.classList.add('inbook');
