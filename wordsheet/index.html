@@ -6,17 +6,17 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>生词本</title>
-<meta name="claude:search" content="图片卡片式的英语生词本，每页 10 个词。每张卡片上是一幅帮助记忆的小画或一句画面描述，下面是英文单词，点击发音；中文释义默认遮住，点击显示并收进生词本。可以按分类筛选、搜索、乱序、跳页，也可以添加自己的单词。English vocabulary picture cards with hidden Chinese meanings and a personal word notebook.">
+<meta name="claude:search" content="图片卡片式的英语生词本，一页一个词。每页上是一幅帮助记忆的小画或一句画面描述，下面是英文单词，点击发音；中文释义默认遮住，点击显示并收进生词本，部分词还有词根拆解、论文例句、语法和冠词讲解。可以按分类筛选、搜索、乱序、跳页，也可以添加自己的单词。English vocabulary picture cards with hidden Chinese meanings and a personal word notebook.">
 <link rel="preconnect" href="https://dict.youdao.com">
 <link rel="dns-prefetch" href="https://dict.youdao.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: slim toolbar, then a page of 10 picture cards (5 x 2 on a laptop, one column on a phone), then a slim status bar with the pager. */
+  /* layout: slim toolbar, then one word per page: picture and word on the left, meaning / example / grammar / articles on the right, stacked on a phone, then a slim status bar with the pager. */
   --bg:#e9edf2; --paper:#fbfcfd; --ink:#16202b; --ink-2:#506070; --line:#d3dae2; --line-soft:#e8ecf1;
   --mask:#dde4ec; --mask-h:#c9d3de; --hover:#f1f4f8;
-  --accent:#1d4fd7; --accent-soft:#e3eafc; --on-accent:#ffffff; --star:#d08a00; --root:#d1343a; --hl:#fff0b3;
+  --accent:#1d4fd7; --accent-soft:#e3eafc; --on-accent:#ffffff; --star:#d08a00; --p0:#1d4fd7; --p1:#d1343a; --p2:#17835a; --hl:#fff0b3;
   --serif:"Source Serif 4",Georgia,"Songti SC","Noto Serif SC",serif;
   --sans:"IBM Plex Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
   color-scheme:light;
@@ -24,13 +24,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
   --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
-  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --root:#ff8a8d; --hl:#4a4116;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --p0:#8fa8ff; --p1:#ff8a8d; --p2:#4cc38a; --hl:#4a4116;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
   --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
-  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --root:#ff8a8d; --hl:#4a4116;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --p0:#8fa8ff; --p1:#ff8a8d; --p2:#4cc38a; --hl:#4a4116;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -60,31 +60,48 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 
 /* cards */
 #sheet{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:14px;max-width:1720px;margin:0 auto;padding:14px 16px 20px}
-.row{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
-.row.playing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.art{position:relative;flex:none;aspect-ratio:4/3;background:var(--accent-soft)}
+#grid{max-width:1240px;margin:0 auto;padding:18px 20px 28px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:26px;align-items:start}
+.left{position:sticky;top:18px;min-width:0}
+.art{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--accent-soft);border:1px solid var(--line)}
 .art img{display:block;width:100%;height:100%}
-.art p{position:absolute;inset:0;margin:0;padding:18px 20px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 18px/1.55 var(--serif);text-wrap:balance}
-.w{display:flex;align-items:center;gap:8px;margin:0;padding:10px 46px 8px 14px;border:0;background:none;text-align:left;font:600 21px/1.25 var(--serif);overflow-wrap:anywhere}
-.w:hover{color:var(--accent)}
-.w b{font-weight:inherit;color:var(--root)}
-.w svg{flex:none;width:17px;height:17px;color:var(--ink-2)}
-.m{flex:none;margin:0 14px 14px;padding:9px 0;border-radius:8px;background:var(--mask);color:var(--ink-2);text-align:center;font-size:13px;cursor:pointer}
-.m:hover{background:var(--mask-h)}
-.m>*{display:none}
-.m .hide{display:block}
-.row.open .m{padding:0;background:none;text-align:left;font-size:14px;line-height:1.5}
-.row.open .m>*{display:block}
-.row.open .m .hide{display:none}
-.m .g{color:var(--ink);font-size:16px;font-weight:600}
-.m .e{color:var(--accent)}
-.m .t{margin-top:6px;padding-left:8px;border-left:3px solid var(--star);color:var(--ink)}
-.m .f{margin-top:6px;white-space:pre-line;font-size:12.5px}
-.k{position:absolute;right:4px;bottom:auto;width:40px;height:40px;padding:0;border:0;background:none;color:var(--mask-h);font-size:19px;line-height:1}
-.head{position:relative;display:flex;flex-direction:column}
-.head .k{top:2px}
+.art p{position:absolute;inset:0;margin:0;padding:24px 32px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 27px/1.6 var(--serif);text-wrap:balance}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px}
+.w{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 0;border:0;background:none;text-align:left;font:600 40px/1.15 var(--serif);overflow-wrap:anywhere}
+.w:hover svg,.row.playing .w svg{color:var(--accent)}
+.w svg{flex:none;width:26px;height:26px;color:var(--ink-2)}
+.c0{color:var(--p0)}.c1{color:var(--p1)}.c2{color:var(--p2)}
+.k{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mask-h);font-size:25px;line-height:1}
 .k:hover,.row.inbook .k{color:var(--star)}
+.cover{display:block;width:100%;min-height:150px;border:0;border-radius:14px;background:var(--mask);color:var(--ink-2);font-size:17px}
+.cover:hover{background:var(--mask-h)}
+.row.open .cover,.row:not(.open) .info{display:none}
+.info{display:grid;gap:16px;min-width:0;font-size:15.5px;line-height:1.65}
+.info p{margin:0}
+.info .g{font-size:25px;font-weight:600;line-height:1.35}
+.e{color:var(--accent);font-size:17px}
+.parts{display:flex;flex-wrap:wrap;gap:8px}
+.parts span{padding:5px 13px;border-radius:9px;background:var(--paper);border:2px solid currentColor;font-size:14px;line-height:1.35;text-align:center}
+.parts b{display:block;font:600 22px/1.2 var(--serif)}
+.t{padding-left:12px;border-left:4px solid var(--star)}
+.t small{display:block;color:var(--ink-2);font-size:13.5px}
+.sec{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.sec h2{margin:0 0 8px;font:600 14px/1.3 var(--sans);color:var(--ink-2)}
+.sec h3{margin:10px 0 2px;font-size:15.5px}
+.sec h2+h3{margin-top:0}
+.x{font:400 20px/1.75 var(--serif)}
+.x strong{font-weight:600;border-bottom:3px solid var(--star)}
+.x em{font-style:normal;background:var(--accent-soft);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ar{font:600 .84em/1.3 var(--sans);padding:1px 6px;border-radius:6px;color:#fff;white-space:nowrap}
+.ar sup{font-size:.68em;line-height:0;margin-left:2px}
+.ar.the{background:#1d4fd7}.ar.a{background:#b8460e}.ar.no{background:#5b6673}
+.info .zh{margin-top:6px;color:var(--ink-2)}
+.arts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.arts li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start}
+.arts .ar{justify-self:start;margin-top:3px;font-size:13px}
+.f{white-space:pre-line;font-size:14px;color:var(--ink-2)}
+.hideBtn{justify-self:start}
+
 #empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-2)}
 
 /* status bar */
@@ -107,8 +124,10 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
   .tools .btn{flex:none;height:32px}
   .foot{padding:6px 10px}
   .foot .hint,.foot #audioState:not(.warn),.foot #syncState:not(.warn){display:none}
-  #grid{padding:12px;gap:12px}
-  .w{font-size:25px}.m{padding:12px 0;font-size:15px}.row.open .m{font-size:16px}.m .g{font-size:18px}.m .f{font-size:14px}.art p{font-size:21px}
+  #grid{padding:12px 12px 20px}
+  .row{grid-template-columns:minmax(0,1fr);gap:12px}
+  .left{position:static}
+  .w{font-size:34px}.art p{font-size:22px;padding:18px 22px}.cover{min-height:76px}
   #jump{height:32px}
   .pager{width:100%;justify-content:space-between}
   .pager button{width:48px;height:32px}
@@ -140,7 +159,7 @@ dialog .field{width:100%;height:34px;font-size:14px}
   <input id="q" class="field" type="search" placeholder="搜索单词或释义" aria-label="搜索单词或释义" autocomplete="off">
   <span class="gap"></span>
   <div class="tools">
-    <button type="button" class="btn" id="revealAll" aria-pressed="false">显示全部释义</button>
+    <button type="button" class="btn" id="revealAll" aria-pressed="false">一直显示讲解</button>
     <button type="button" class="btn" id="shuffle" aria-pressed="false">乱序</button>
     <button type="button" class="btn" id="accent" title="切换美音 / 英音">美音</button>
     <button type="button" class="btn" id="rate" title="发音的播放速度">语速 1×</button>
@@ -156,14 +175,14 @@ dialog .field{width:100%;height:34px;font-size:14px}
 </main>
 
 <footer class="foot">
-  <span class="hint">看图想词义 · 点单词发音 · 点灰条看释义并收进生词本 · 点 ★ 移出</span>
+  <span class="hint">看图想词义 · 点单词发音 · 点灰框看讲解并收进生词本 · 点 ★ 移出</span>
   <span id="audioState">发音：有道词典</span>
   <span id="syncState">生词本保存在这个浏览器里</span>
   <span class="gap"></span>
   <div class="pager">
-    <label>第 <input id="jump" class="field" type="number" min="1" inputmode="numeric" aria-label="跳到第几页"></label><span id="pageInfo"></span>
-    <button type="button" id="prev" aria-label="上一页" title="上一页（←）">‹</button>
-    <button type="button" id="next" aria-label="下一页" title="下一页（→）">›</button>
+    <label>第 <input id="jump" class="field" type="number" min="1" inputmode="numeric" aria-label="跳到第几个词"></label><span id="pageInfo"></span>
+    <button type="button" id="prev" aria-label="上一个词" title="上一个词（←）">‹</button>
+    <button type="button" id="next" aria-label="下一个词" title="下一个词（→）">›</button>
   </div>
 </footer>
 
@@ -183,9 +202,9 @@ dialog .field{width:100%;height:34px;font-size:14px}
 
 
 <script>
-/* ---------- 词库：每条是 [分类, 单词, 本表释义, 音标, 词典义项, 英文解释, 画面句, 配图文件名, 图的联想, 要标红的词根]。离线版内嵌在页面里，在线版读旁边的 words.json ---------- */
+/* ---------- 词库：每条是 [分类, 单词, 本表释义, 音标, 词典义项, 英文解释, 画面句, 配图文件名, 图的联想, 要标红的词根, 深度讲解]。离线版内嵌在页面里，在线版读旁边的 words.json ---------- */
 const MINE = '我添加的';
-const PER_PAGE = 10;
+const PER_PAGE = 1;
 const DRAWN = '有图画的词';
 let artData = {};                    // 离线版：配图文件名 → 内嵌的 SVG
 const key = w => w.trim().toLowerCase();
@@ -193,11 +212,11 @@ const base = [], catNames = [];
 let ready = false;
 function ingest(rows) {
   const seen = new Set();
-  for (const [cat, w, m, p, f, e, sc, art, tip, root] of rows) {
+  for (const [cat, w, m, p, f, e, sc, art, tip, root, note] of rows) {
     if (!catNames.includes(cat)) catNames.push(cat);
     if (seen.has(key(w))) continue;
     seen.add(key(w));
-    base.push({ w, m, p: p || '', f: f || '', e: e || '', s: sc || '', art: art || '', tip: tip || '', root: root || '', cat });
+    base.push({ w, m, p: p || '', f: f || '', e: e || '', s: sc || '', art: art || '', tip: tip || '', root: root || '', n: note || null, cat });
   }
   ready = true;
 }
@@ -230,14 +249,14 @@ const state = {
   rate: [0, 1, 2].includes(saved.rate) ? saved.rate : 0,     // 语速档位，见 RATES
   synth: saved.synth === true,           // 录音放不了时是否允许用合成语音（默认不用）
   view: saved.view === 'book' ? 'book' : 'all', cat: typeof saved.cat === 'string' ? saved.cat : '', q: '',
-  page: Number.isInteger(saved.page) ? saved.page : 0,      // 下次打开回到上次看的那一页
+  page: Number.isInteger(saved.pos) ? saved.pos : 0,      // 下次打开回到上次看的那一页
   showAll: false, flipped: new Set(), order: null
 };
 function saveLocal() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
       book: [...state.book], custom: state.custom, accent: state.accent, synth: state.synth, rate: state.rate,
-      view: state.view, cat: state.cat, page: state.q || state.order ? 0 : state.page
+      view: state.view, cat: state.cat, pos: state.q || state.order ? 0 : state.page
     }));
   } catch (e) {}
 }
@@ -293,7 +312,7 @@ async function initSync() {
 const $ = id => document.getElementById(id);
 const sheet = $('sheet'), grid = $('grid'), empty = $('empty');
 let index = new Map();
-let pages = 1;
+let pages = 1, warmTimer = 0;
 
 function words() {
   const list = base.concat(state.custom.map(c => ({ w: c.w, m: c.m, cat: MINE, custom: true })));
@@ -315,11 +334,12 @@ function rowEl(it) {
   const r = el('article', 'row' + (open ? ' open' : '') + (inbook ? ' inbook' : ''));
   r.dataset.k = k;
 
+  const n = it.n, left = el('div', 'left');
   const pic = el('div', 'art');                    // 有画的放画，还没画的放那句画面描述
   const words = () => { const p = document.createElement('p'); p.textContent = it.s || it.e || it.w; pic.replaceChildren(p); };
   if (it.art) {
     const img = new Image();
-    img.alt = it.s || '';
+    img.alt = it.tip || it.s || '';
     img.onerror = words;
     img.src = artUrl(it.art);
     pic.append(img);
@@ -329,34 +349,76 @@ function rowEl(it) {
   const w = el('button', 'w');
   w.type = 'button'; w.title = '点击发音';
   const name = document.createElement('span'), at = it.root ? it.w.toLowerCase().indexOf(it.root) : -1;
-  if (at < 0) name.textContent = it.w;
-  else {
-    const b = document.createElement('b');
-    b.textContent = it.w.slice(at, at + it.root.length);
-    name.append(it.w.slice(0, at), b, it.w.slice(at + it.root.length));
-  }
+  if (n) n.parts.forEach((p, i) => name.append(el('span', partColor(n, i), p[0])));      // 按词根拆开上色，和图里的标签同色
+  else if (at >= 0) name.append(it.w.slice(0, at), el('span', 'c1', it.w.slice(at, at + it.root.length)), it.w.slice(at + it.root.length));
+  else name.textContent = it.w;
   w.append(name);
   w.insertAdjacentHTML('beforeend', SPEAKER);
   const c = el('button', 'k', '★');
   c.type = 'button';
   setStarLabel(c, inbook);
   head.append(w, c);
+  left.append(pic, head);
 
-  const m = el('div', 'm');
-  m.tabIndex = 0; m.setAttribute('role', 'button');
-  m.append(el('span', 'hide', '点击看释义'), el('span', 'g', it.m || '（未填释义）'));
-  if (it.e) m.append(el('span', 'e', it.e));
-  if (it.tip) m.append(el('span', 't', it.tip));
-  if (it.f || it.p) m.append(el('span', 'f', (it.p ? '/' + it.p + '/\n' : '') + (it.f || '')));
-  setMeaningLabel(m, it, open);
+  const right = el('div', 'right');
+  const cover = el('button', 'cover', n ? '点击看释义、例句、语法和冠词' : '点击看释义');
+  cover.type = 'button';
+  const info = el('div', 'info');
+  const top = el('div', 'top');
+  top.append(el('p', 'g', it.m || '（未填释义）'));
+  if (it.e) top.append(el('p', 'e', it.e));
+  info.append(top);
+  if (n) {
+    const parts = el('div', 'parts');
+    n.parts.forEach((p, i) => { const s = el('span', partColor(n, i)); s.append(el('b', '', p[0]), p[1]); parts.append(s); });
+    const t = el('p', 't', n.hook);
+    t.append(el('small', '', n.real));
+    info.append(parts, t);
 
-  r.append(pic, head, m);
+    const ex = el('section', 'sec'), x = el('p', 'x');
+    x.lang = 'en';
+    sentence(x, n.ex);
+    ex.append(el('h2', '', '论文例句'), x, el('p', 'zh', n.zh));
+    const gr = el('section', 'sec');
+    gr.append(el('h2', '', '语法'));
+    n.gram.forEach(g => gr.append(el('h3', '', g[0]), el('p', '', g[1])));
+    const ar = el('section', 'sec'), ul = el('ol', 'arts');
+    const marks = n.ex.match(ARTICLE);
+    n.art.forEach((a, i) => { const li = document.createElement('li'); li.append(chip(marks[i], i + 1), el('span', '', a)); ul.append(li); });
+    ar.append(el('h2', '', '冠词，一个一个看'), ul);
+    info.append(ex, gr, ar);
+  } else if (it.tip || (it.art ? '' : it.s)) info.append(el('p', 't', it.tip || it.s));
+  if (it.f || it.p) info.append(el('p', 'f', (it.p ? '/' + it.p + '/\n' : '') + (it.f || '')));
+  const hide = el('button', 'btn hideBtn', '遮住，再考自己一次');
+  hide.type = 'button';
+  info.append(hide);
+  right.append(cover, info);
+
+  r.append(left, right);
   return r;
 }
-function setMeaningLabel(btn, it, open) {
-  if (open) btn.removeAttribute('aria-label');
-  else btn.setAttribute('aria-label', '显示释义并加入生词本');
-  btn.setAttribute('aria-expanded', open);
+/* 词缀用蓝和绿，词根用红；只有一块时用红 */
+const partColor = (n, i) => n.parts.length === 1 ? 'c1' : 'c' + Math.min(i, 2);
+const ARTICLE = /\[(?:the|an|a|∅)\]/gi;
+function chip(mark, i) {
+  const t = mark.slice(1, -1), low = t.toLowerCase();
+  const s = el('span', 'ar ' + (low === 'the' ? 'the' : low === '∅' ? 'no' : 'a'), t);
+  s.append(el('sup', '', String(i)));
+  return s;
+}
+/* 例句标记：[the] 冠词，[∅] 不加冠词，{…} 语法重点，*…* 目标词；可以互相嵌套 */
+function sentence(box, src) {
+  const stack = [box];
+  let i = 0;
+  for (const tok of src.split(/(\[[^\]]+\]|[{}*])/)) {
+    const cur = stack[stack.length - 1];
+    if (!tok) continue;
+    if (tok[0] === '[') cur.append(chip(tok, ++i));
+    else if (tok === '{') { const e = el('em', ''); cur.append(e); stack.push(e); }
+    else if (tok === '}') stack.pop();
+    else if (tok === '*') { if (cur.tagName === 'STRONG') stack.pop(); else { const b = el('strong', ''); cur.append(b); stack.push(b); } }
+    else cur.append(tok);
+  }
 }
 function setStarLabel(btn, inbook) {
   btn.title = inbook ? '移出生词本' : '加入生词本';
@@ -396,15 +458,17 @@ function render() {
   const slice = list.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
 
   grid.replaceChildren(...slice.map(rowEl));
+  clearTimeout(warmTimer);                         // 停留一下就把这个词和后面两个词的发音先加载好
+  warmTimer = setTimeout(() => list.slice(state.page, state.page + 3).forEach(it => { if (!blockedHosts.has(SOURCES[0].host)) warm(youdaoUrl(it.w)); }), 300);
 
   empty.style.display = list.length ? 'none' : 'flex';
   if (!list.length) {
     empty.textContent = q || state.cat ? '没有符合条件的单词，换个分类或清空搜索试试。'
-      : state.view === 'book' ? '生词本还是空的。到“全部”里点一下不认识的词右边的灰条，它就会收进来。'
+      : state.view === 'book' ? '生词本还是空的。到“全部”里点一下不认识的词的灰框，它就会收进来。'
       : '词库是空的。';
   }
 
-  $('pageInfo').textContent = `/ ${pages} 页 · 共 ${list.length} 词`;
+  $('pageInfo').textContent = `/ ${list.length} 词`;
   $('jump').value = state.page + 1;
   $('jump').max = pages;
   saveLocal();
@@ -412,7 +476,7 @@ function render() {
   $('next').disabled = state.page >= pages - 1;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
   $('revealAll').setAttribute('aria-pressed', state.showAll);
-  $('revealAll').textContent = state.showAll ? '隐藏全部释义' : '显示全部释义';
+  $('revealAll').textContent = state.showAll ? '先遮住讲解' : '一直显示讲解';
   $('shuffle').setAttribute('aria-pressed', !!state.order);
   $('accent').textContent = state.accent === 'uk' ? '英音' : '美音';
   $('rate').textContent = '语速 ' + RATES[state.rate] + '×';
@@ -516,7 +580,6 @@ async function speak(word, row) {
       if (token !== playToken) return;
       await playUrl(url, src.cached ? warm(url) : player);
       if (token === playToken) setAudioState('发音：' + src.name + (src.accent ? ' · ' + accentName() : ''));
-      for (let r = row.nextElementSibling, i = 0; r && i < 5; r = r.nextElementSibling, i++) warmRow(r);   // 顺手把下面几个词先加载好
       return;
     } catch (why) {
       if (src.cached) cache.delete(url);
@@ -556,23 +619,18 @@ function browserSpeak(word) {
 }
 
 /* ---------- 交互 ---------- */
-grid.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('m')) { e.preventDefault(); e.target.click(); }
-});
 grid.addEventListener('click', e => {
-  const b = e.target.closest('button, .m');
+  const b = e.target.closest('button');
   if (!b) return;
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
   if (!it) return;
   if (b.classList.contains('w')) {
     speak(it.w, r);
-  } else if (b.classList.contains('m')) {
-    const wasOpen = state.showAll !== state.flipped.has(k);
-    if (wasOpen && String(getSelection())) return;   // 正在选中文字复制，不要遮回去
+  } else if (b.matches('.cover, .hideBtn')) {
     state.flipped.has(k) ? state.flipped.delete(k) : state.flipped.add(k);
-    const open = !wasOpen;
+    const open = state.showAll !== state.flipped.has(k);
     r.classList.toggle('open', open);
-    setMeaningLabel(b, it, open);
+    sheet.scrollTop = 0;
     if (open && !state.book.has(k)) {              // 看了释义 = 不认识，收进生词本
       mutate(() => state.book.add(k));
       r.classList.add('inbook');
@@ -625,6 +683,15 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); }
   if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); }
 });
+let touch = null;                    // 手机：左右滑动换词
+sheet.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+sheet.addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+  touch = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !String(getSelection())) turn(dx < 0 ? 1 : -1);
+}, { passive: true });
+
 /* ---------- 添加自己的单词 ---------- */
 const dlg = $('addDlg');
 function drawCustom() {
