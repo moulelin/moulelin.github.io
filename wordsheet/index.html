@@ -155,6 +155,21 @@ body.resizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
 #chatSend{height:40px}
 @media (max-width:760px){.mid{flex-direction:column}#chatGrip{display:none}#chat{width:auto;max-width:none;height:46%;border-left:0;border-top:1px solid var(--line)}}
 
+/* 例句里可以点的单词 */
+.wd{cursor:pointer;border-radius:4px}
+.wd:hover,.wd.on{background:var(--hl);color:var(--ink)}
+.ar.wd:hover,.ar.wd.on{color:#fff;box-shadow:0 0 0 3px var(--hl)}
+.ar.the.wd{background:#1d4fd7}.ar.a.wd{background:#b8460e}.ar.no.wd{background:#5b6673}
+#tip{position:fixed;z-index:30;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 8px 28px rgba(10,16,24,.22);font-size:16px;line-height:1.55}
+#tip[hidden]{display:none}
+#tip p{margin:0}
+#tip .btn{margin-top:10px}
+.tipHead{display:flex;align-items:center;gap:10px;font:600 23px/1.3 var(--serif)}
+.tipSay{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.tipSay svg{width:19px;height:19px}
+#tip .ph{font-size:17px}
+#tip .tipZh{margin-top:4px;font-weight:600}
+
 /* status bar */
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:5px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
 .foot .warn{color:var(--ink);background:var(--hl);padding:1px 7px;border-radius:4px}
@@ -249,6 +264,8 @@ dialog .field{width:100%;height:34px;font-size:14px}
     <button type="button" id="next" aria-label="下一个词" title="下一个词（→）">下一个 →</button>
   </div>
 </footer>
+
+<div id="tip" role="dialog" aria-label="单词释义" hidden></div>
 
 <dialog id="addDlg" aria-labelledby="addTitle">
   <form id="addForm">
@@ -430,12 +447,7 @@ function rowEl(it) {
   setStarLabel(c, inbook);
   head.append(w, c);
   left.append(pic, head);
-  if (it.p) {                                      // 音标：紧跟在单词下面，重读音节同样标出
-    const ph = el('p', 'ph'), m0 = /ˈ[^aeiouæɑɒɔəʌεɛɜ]*(?:ei|ai|au|ɔi|əu|iə|uə|εə|ɛə|[aeiouæɑɒɔəʌεɛɜ])ː?/.exec(it.p);
-    if (m0) ph.append('/' + it.p.slice(0, m0.index), el('b', '', m0[0]), it.p.slice(m0.index + m0[0].length) + '/');
-    else ph.append('/' + it.p + '/');
-    left.append(ph);
-  }
+  if (it.p) left.append(phon(it.p));                // 音标：紧跟在单词下面，重读音节同样标出
 
   const right = el('div', 'right');
   const cover = el('button', 'cover', n ? '不认识，看释义、例句、语法和冠词' : '不认识，看释义');
@@ -454,8 +466,8 @@ function rowEl(it) {
 
     const ex = el('section', 'sec'), x = el('p', 'x');
     x.lang = 'en';
-    sentence(x, n.ex);
-    ex.append(el('h2', '', '论文例句'), x, el('p', 'zh', n.zh));
+    sentence(x, n);
+    ex.append(el('h2', '', '论文例句（点单词看意思、听发音）'), x, el('p', 'zh', n.zh));
     const gr = el('section', 'sec');
     gr.append(el('h2', '', '语法'));
     const sk = el('dl', 'sk');                     // 先把句子拆开
@@ -465,7 +477,7 @@ function rowEl(it) {
       const steps = el('ol', 'steps');
       g.steps.forEach(t => steps.append(el('li', '', t)));
       gr.append(el('h3', 'pt', (i + 1) + '. ' + g.t), el('p', '', g.what), el('h4', '', '一步一步来'), steps, el('h4', '', '公式'), el('p', 'fm', g.f), el('h4', '', '再看几句'));
-      g.eg.forEach(([en, zh]) => { const q = el('p', 'eg', en); q.append(el('small', '', zh)); gr.append(q); });
+      g.eg.forEach(([en, zh]) => { const q = el('p', 'eg'); q.lang = 'en'; addWords(q, en, n); q.append(el('small', '', zh)); gr.append(q); });
       gr.append(el('h4', '', '常见错误'));
       g.bad.forEach(([no, ok, why]) => { const d = el('div', 'bad'); d.append(el('p', 'no', no), el('p', 'ok', ok), el('small', '', why)); gr.append(d); });
     });
@@ -500,18 +512,39 @@ function chip(mark, i) {
   s.append(el('sup', '', String(i)));
   return s;
 }
+function phon(p) {
+  const ph = el('p', 'ph'), m = /ˈ[^aeiouæɑɒɔəʌεɛɜ]*(?:ei|ai|au|ɔi|əu|iə|uə|εə|ɛə|[aeiouæɑɒɔəʌεɛɜ])ː?/.exec(p);
+  if (m) ph.append('/' + p.slice(0, m.index), el('b', '', m[0]), p.slice(m.index + m[0].length) + '/');
+  else ph.append('/' + p + '/');
+  return ph;
+}
+/* 把一段英文拆成可以点的单词；n.gl 是 {小写单词: [音标, 在句中的意思]} */
+function addWords(box, text, n) {
+  for (const t of text.split(/([A-Za-z]+(?:[-'][A-Za-z]+)*)/)) {
+    if (!t) continue;
+    if (!n.gl || !n.gl[t.toLowerCase()]) { box.append(t); continue; }
+    const w = el('span', 'wd', t);
+    w.tabIndex = 0; w.setAttribute('role', 'button');
+    box.append(w);
+  }
+}
 /* 例句标记：[the] 冠词，[∅] 不加冠词，{…} 语法重点，*…* 目标词；可以互相嵌套 */
-function sentence(box, src) {
+function sentence(box, n) {
+  const src = n.ex;
   const stack = [box];
   let i = 0;
   for (const tok of src.split(/(\[[^\]]+\]|[{}*])/)) {
     const cur = stack[stack.length - 1];
     if (!tok) continue;
-    if (tok[0] === '[') cur.append(chip(tok, ++i));
+    if (tok[0] === '[') {
+      const c = chip(tok, ++i);                     // 点冠词：看这个冠词的讲解
+      c.tabIndex = 0; c.setAttribute('role', 'button'); c.classList.add('wd'); c.dataset.art = i - 1;
+      cur.append(c);
+    }
     else if (tok === '{') { const e = el('em', ''); cur.append(e); stack.push(e); }
     else if (tok === '}') stack.pop();
     else if (tok === '*') { if (cur.tagName === 'STRONG') stack.pop(); else { const b = el('strong', ''); cur.append(b); stack.push(b); } }
-    else cur.append(tok);
+    else addWords(cur, tok, n);
   }
 }
 function setStarLabel(btn, inbook) {
@@ -563,6 +596,7 @@ function render() {
   }
 
   $('pageInfo').textContent = `/ ${list.length} 词`;
+  closeTip();
   drawChat();
   $('jump').value = state.page + 1;
   $('jump').max = pages;
@@ -838,6 +872,52 @@ $('addForm').addEventListener('submit', e => {
   $('newWord').value = ''; $('newMeaning').value = '';
   $('newWord').focus();
 });
+
+/* ---------- 点例句里的单词：弹出意思并发音 ---------- */
+const tip = $('tip');
+let tipFor = null;
+function closeTip() { if (tipFor) tipFor.classList.remove('on'); tipFor = null; tip.hidden = true; }
+function openTip(w) {
+  if (tipFor === w) return closeTip();
+  closeTip();
+  const row = w.closest('.row'), it = index.get(row.dataset.k), art = w.dataset.art;
+  const word = art === undefined ? w.textContent : '';
+  const g = word ? it.n.gl[word.toLowerCase()] : null, say = () => speak(word.length > 1 && word === word.toUpperCase() ? word : word.toLowerCase(), row);
+  tip.replaceChildren();
+  if (word) {
+    const h = el('div', 'tipHead'), b = el('button', 'tipSay');
+    b.type = 'button'; b.setAttribute('aria-label', '再听一遍'); b.innerHTML = SPEAKER;
+    b.addEventListener('click', say);
+    h.append(el('strong', '', word), b);
+    tip.append(h);
+    if (g[0]) tip.append(phon(g[0]));
+    tip.append(el('p', 'tipZh', g[1]));
+    const k = key(word), known = index.get(k), add = el('button', 'btn', state.book.has(k) ? '★ 已在生词本' : '☆ 收进生词本');
+    add.type = 'button'; add.disabled = state.book.has(k);
+    add.addEventListener('click', () => {
+      mutate(() => { if (!known && !state.custom.some(c => key(c.w) === k)) state.custom.push({ w: k, m: g[1] }); state.book.add(k); });
+      counts(words());
+      add.textContent = '★ 已在生词本'; add.disabled = true;
+    });
+    tip.append(add);
+  } else tip.append(el('p', '', it.n.art[art]));
+  tip.hidden = false;
+  tipFor = w;
+  w.classList.add('on');
+  const r = w.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
+  tip.style.top = (r.bottom + th + 12 < innerHeight ? r.bottom + 8 : Math.max(8, r.top - th - 8)) + 'px';
+  if (word) say();
+}
+grid.addEventListener('click', e => { const w = e.target.closest('.wd'); if (w && !String(getSelection())) openTip(w); });
+grid.addEventListener('keydown', e => {
+  const w = e.target.closest('.wd');
+  if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTip(w); }
+});
+document.addEventListener('pointerdown', e => { if (!tip.hidden && !e.target.closest('#tip, .wd')) closeTip(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeTip(); });
+sheet.addEventListener('scroll', closeTip, { passive: true });
+addEventListener('resize', closeTip);
 
 /* ---------- 问 Claude：只有用 wordsheet_local.py 在自己电脑上打开时才启用 ---------- */
 let chatOn = false, chatBusy = null, chatKey = '';
