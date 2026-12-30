@@ -73,7 +73,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .m{height:1.35em;line-height:1.35em;padding:0 .35em;border-radius:.25em;background:var(--mask);font-size:.9em;color:var(--ink-2);text-overflow:clip}
 .m:hover{background:var(--mask-h)}
 .m .g{visibility:hidden}
-.m .f{display:none}
+.m .f,.m .e{display:none}
 .row.open .m{position:relative;z-index:1;overflow:visible;background:none;padding-left:0}
 .row.open .m .g{visibility:visible;background:var(--paper);padding-right:.35em;border-radius:.2em}
 .k{width:1.2em;height:1.3em;padding:0;border:0;background:none;color:var(--line);font-size:.95em;line-height:1}
@@ -90,6 +90,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 #grid.touch .m{margin:6px 0}
 #grid.touch .row.open .m{height:auto;margin:0;padding:9px 0;white-space:normal;line-height:1.45}
 #grid.touch .row.open .m .g{display:block;padding:0;background:none;color:var(--ink);font-weight:500}
+#grid.touch .row.open .m .e{display:block;margin-top:1px;color:var(--accent)}
 #grid.touch .row.open .m .f{display:block;margin-top:2px;white-space:pre-line;font-size:.92em}
 
 /* full-entry card (desktop) */
@@ -101,7 +102,8 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 #popPhon{flex:1;color:var(--ink-2);font-size:12.5px}
 #popSay{height:24px;align-self:center}
 #popGloss{color:var(--accent);font-weight:600}
-#popFull{white-space:pre-line}
+#popEn{font-family:var(--serif);font-size:14.5px}
+#popFull{white-space:pre-line;color:var(--ink-2)}
 #popNote{color:var(--ink-2);font-size:12px}
 
 /* status bar */
@@ -187,6 +189,7 @@ dialog .field{width:100%;height:34px;font-size:14px}
 <div id="pop" role="dialog" aria-label="完整释义" hidden>
   <div class="pw"><strong id="popWord"></strong><span id="popPhon"></span><button type="button" class="btn" id="popSay">发音</button></div>
   <p id="popGloss"></p>
+  <p id="popEn"></p>
   <p id="popFull"></p>
   <p id="popNote">词典里没有收录更多义项。</p>
 </div>
@@ -215,11 +218,11 @@ const base = [], catNames = [];
 let ready = false;
 function ingest(rows) {
   const seen = new Set();
-  for (const [cat, w, m, p, f] of rows) {
+  for (const [cat, w, m, p, f, e] of rows) {
     if (!catNames.includes(cat)) catNames.push(cat);
     if (seen.has(key(w))) continue;
     seen.add(key(w));
-    base.push({ w, m, p: p || '', f: f || '', cat });
+    base.push({ w, m, p: p || '', f: f || '', e: e || '', cat });
   }
   ready = true;
 }
@@ -340,6 +343,12 @@ function rowEl(it) {
   g.className = 'g';
   g.textContent = it.m || '（未填释义）';
   m.append(g);
+  if (it.e) {                                      // 简单英文解释
+    const e = document.createElement('span');
+    e.className = 'e';
+    e.textContent = it.e;
+    m.append(e);
+  }
   if (it.f || it.p) {                              // 完整义项：手机上揭开后直接显示在这一行里
     const f = document.createElement('span');
     f.className = 'f';
@@ -356,7 +365,7 @@ function rowEl(it) {
   return r;
 }
 function setMeaningLabel(btn, it, open) {
-  btn.title = open ? [it.m, it.f].filter(Boolean).join('\n') : '';          // 没揭开时不在悬停提示里泄露答案
+  btn.title = open ? [it.m, it.e, it.f].filter(Boolean).join('\n') : '';          // 没揭开时不在悬停提示里泄露答案
   btn.setAttribute('aria-label', open ? '隐藏释义' : '显示释义并加入生词本');
 }
 function setStarLabel(btn, inbook) {
@@ -431,7 +440,7 @@ function render() {
   const q = state.q.trim().toLowerCase();
   let list = viewList.filter(it =>
     (!state.cat || it.cat === state.cat) &&
-    (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q) || (it.f || '').includes(q)));
+    (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q) || (it.f || '').includes(q) || (it.e || '').toLowerCase().includes(q)));
   if (state.order) list = list.slice().sort((a, b) => rank(a) - rank(b));
 
   pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -616,6 +625,8 @@ function showPop(row, it) {
   $('popWord').textContent = it.w;
   $('popPhon').textContent = it.p ? '/' + it.p + '/' : '';
   $('popGloss').textContent = it.m || '（未填释义）';
+  $('popEn').textContent = it.e || '';
+  $('popEn').hidden = !it.e;
   $('popFull').textContent = it.f || '';
   $('popFull').hidden = !it.f;
   $('popNote').hidden = !!it.f;
