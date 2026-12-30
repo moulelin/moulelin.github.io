@@ -89,6 +89,8 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .parts span{padding:5px 13px;border-radius:9px;background:var(--paper);border:2px solid currentColor;font-size:14px;line-height:1.35;text-align:center}
 .parts b{display:block;font:600 22px/1.2 var(--serif)}
 .t{padding-left:12px;border-left:4px solid var(--star)}
+.scene{font-size:19px;line-height:1.8}.scene b{font-weight:700}.scene .me{border-bottom:3px solid var(--star)}
+.scene small{margin-top:6px;line-height:1.5}
 .t small{display:block;color:var(--ink-2);font-size:13.5px}
 .sec{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .sec h2{margin:0 0 8px;font:600 14px/1.3 var(--sans);color:var(--ink-2)}
@@ -111,8 +113,6 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 p.no::before{content:'✗';color:var(--p1)}.ok::before{content:'✓';color:var(--p2)}
 p.no{text-decoration:line-through;text-decoration-color:var(--p1);text-decoration-thickness:1px;color:var(--ink-2)}
 .x{font:400 20px/1.75 var(--serif)}
-.mem{border:2px solid var(--star)}.mem .x{margin:0;font-size:27px;line-height:1.5}.mem.quiz .x{letter-spacing:.06em}.mem .zh{font-size:17px}
-.memBar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .x strong{font-weight:600;border-bottom:3px solid var(--star)}
 .x em{font-style:normal;background:var(--accent-soft);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .ar{font:600 .84em/1.3 var(--sans);padding:1px 6px;border-radius:6px;color:#fff;white-space:nowrap}
@@ -474,36 +474,20 @@ function rowEl(it) {
   if (n) {
     const parts = el('div', 'parts');
     n.parts.forEach((p, i) => { const s = el('span', partColor(n, i)); s.append(el('b', '', p[0]), p[1]); parts.append(s); });
-    const t = el('p', 't', n.hook);
+    const t = el('p', 't scene');                  // 记忆画面：里面的词根按图和拆解的颜色标出
+    t.append(el('b', 'lead', '画面：'));
+    n.pic.split(/([A-Za-zÀ-ÿ]+(?:[ -][A-Za-zÀ-ÿ]+)*)/).forEach((x, i) => {
+      if (i % 2 === 0) { t.append(x); return; }
+      const k = n.parts.findIndex(p => p[0].trim().replace(/-/g, '') === x || p[0].trim().startsWith(x) && x.length > 2);
+      t.append(el('b', x === it.w ? 'me' : k < 0 ? '' : partColor(n, k), x));
+    });
     t.append(el('small', '', n.real));
     info.append(parts, t);
-
-    if (n.mem) {                                   // 好记的短句：和图是同一个画面；可以遮成首字母，自己说一遍
-      const ms = el('section', 'sec mem'), m = el('p', 'x'), full = n.mem[0].replace(/\*/g, ''), bar = el('div', 'memBar');
-      const say = el('button', 'btn', '听整句'), quiz = el('button', 'btn', '遮住，看中文自己说');
-      say.type = quiz.type = 'button'; m.lang = 'en';
-      const draw = () => {
-        const q = ms.classList.contains('quiz');
-        m.textContent = '';
-        n.mem[0].split('*').forEach((t, i) => {
-          const box = i === 1 ? el('strong', '') : el('span', '');
-          if (q) box.append(t.replace(/([A-Za-zÀ-ÿ])([A-Za-zÀ-ÿ'-]*)/g, (_, a, b) => a + '_'.repeat(b.length))); else addWords(box, t, n);
-          m.append(box);
-        });
-        quiz.textContent = q ? '看答案' : '遮住，看中文自己说';
-      };
-      draw();
-      quiz.onclick = () => { ms.classList.toggle('quiz'); draw(); };
-      say.onclick = () => speak(full, r);
-      bar.append(say, quiz);
-      ms.append(el('h2', '', '好记例句（就是图里的画面，先背这句）'), m, el('p', 'zh', n.mem[1]), bar);
-      info.append(ms);
-    }
 
     const ex = el('section', 'sec'), x = el('p', 'x');
     x.lang = 'en';
     sentence(x, n);
-    ex.append(el('h2', '', '论文例句（看语法用，不用背；点单词看意思、听发音）'), x, el('p', 'zh', n.zh));
+    ex.append(el('h2', '', '论文例句（点单词看意思、听发音）'), x, el('p', 'zh', n.zh));
     const gr = el('section', 'sec');
     gr.append(el('h2', '', '语法'));
     const sk = el('dl', 'sk');                     // 先把句子拆开
@@ -787,7 +771,6 @@ function browserSpeak(word) {
 grid.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.closest('.memBar')) return;                    // 好记例句的两个按钮自己处理，不动生词本
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
   if (!it) return;
   if (b.classList.contains('nextBtn')) {
@@ -972,7 +955,7 @@ function chatItem() { const r = grid.querySelector('.row'); return r ? index.get
 function chatContext(it) {
   const n = it.n;
   return ['单词：' + it.w, '释义：' + it.m, it.e && '英文解释：' + it.e, it.f && '词典义项：' + it.f,
-    n && '记忆法：' + n.hook + '（' + n.real + '）', n && n.mem && '好记例句：' + n.mem[0].replace(/\*/g, '') + '（' + n.mem[1] + '）', n && '论文例句：' + plain(n.ex) + '\n译文：' + n.zh,
+    n && '记忆法：' + n.hook + '（' + n.real + '）', n && '画面：' + n.pic, n && '例句：' + plain(n.ex) + '\n译文：' + n.zh,
     n && '语法讲解：' + n.gram.map(g => g.t + '：' + g.what + ' 公式：' + g.f).join('\n'), n && '冠词讲解：' + n.art.join('\n')].filter(Boolean).join('\n');
 }
 function rich(box, text) {                          // 只认 **加粗** 和 `代码`，其余都当普通文字
