@@ -70,6 +70,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .w{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 0;border:0;background:none;text-align:left;font:600 40px/1.15 var(--serif);overflow-wrap:anywhere}
 .w:hover svg,.row.playing .w svg{color:var(--accent)}
 .w svg{flex:none;width:26px;height:26px;color:var(--ink-2)}
+.ph{margin:0;color:var(--ink-2);font:400 20px/1.4 "IBM Plex Sans","Segoe UI","Lucida Sans Unicode","Noto Sans",sans-serif}
 .c0{color:var(--p0)}.c1{color:var(--p1)}.c2{color:var(--p2)}
 .k{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mask-h);font-size:25px;line-height:1}
 .k:hover,.row.inbook .k{color:var(--star)}
@@ -359,6 +360,7 @@ function rowEl(it) {
   setStarLabel(c, inbook);
   head.append(w, c);
   left.append(pic, head);
+  if (it.p) left.append(el('p', 'ph', '/' + it.p.split(/;|,\s/)[0].trim().replace(/\^/g, 'ɡ').replace(/ә/g, 'ə').replace(/'/g, 'ˈ').replace(/,/g, 'ˌ').replace(/:/g, 'ː') + '/'));      // 音标：紧跟在单词下面
 
   const right = el('div', 'right');
   const cover = el('button', 'cover', n ? '点击看释义、例句、语法和冠词' : '点击看释义');
@@ -388,7 +390,7 @@ function rowEl(it) {
     ar.append(el('h2', '', '冠词，一个一个看'), ul);
     info.append(ex, gr, ar);
   } else if (it.tip || (it.art ? '' : it.s)) info.append(el('p', 't', it.tip || it.s));
-  if (it.f || it.p) info.append(el('p', 'f', (it.p ? '/' + it.p + '/\n' : '') + (it.f || '')));
+  if (it.f) info.append(el('p', 'f', it.f));
   const hide = el('button', 'btn hideBtn', '遮住，再考自己一次');
   hide.type = 'button';
   info.append(hide);
