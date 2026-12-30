@@ -90,6 +90,22 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .sec h2{margin:0 0 8px;font:600 14px/1.3 var(--sans);color:var(--ink-2)}
 .sec h3{margin:10px 0 2px;font-size:15.5px}
 .sec h2+h3{margin-top:0}
+.sec h3.pt{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:17.5px;color:var(--accent)}
+.sec h4{margin:12px 0 4px;font-size:13.5px;color:var(--ink-2)}
+.sk{margin:4px 0 0;display:grid;gap:6px}
+.sk div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px}
+.sk dt{color:var(--ink-2);font-size:13.5px;line-height:1.9}
+.sk dd{margin:0;font-family:var(--serif);font-size:16.5px}
+.steps{margin:0;padding-left:1.5em;display:grid;gap:5px}
+.steps li::marker{color:var(--accent);font-weight:600}
+.info .fm{padding:9px 12px;border-radius:8px;background:var(--accent-soft);font-weight:500}
+.info .eg{margin:0 0 8px;font:400 17px/1.55 var(--serif)}
+.eg small,.bad small{display:block;font:400 14px/1.55 var(--sans);color:var(--ink-2)}
+.bad{margin-bottom:10px}
+.bad p{font:400 16.5px/1.5 var(--serif)}
+.bad p::before{font:600 15px/1 var(--sans);margin-right:8px}
+.no::before{content:'✗';color:var(--p1)}.ok::before{content:'✓';color:var(--p2)}
+.no{text-decoration:line-through;text-decoration-color:var(--p1);text-decoration-thickness:1px;color:var(--ink-2)}
 .x{font:400 20px/1.75 var(--serif)}
 .x strong{font-weight:600;border-bottom:3px solid var(--star)}
 .x em{font-style:normal;background:var(--accent-soft);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -108,6 +124,26 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .row.open .knowBtn{display:none}
 
 #empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-2)}
+
+/* 问 Claude：只在本地版（localhost）里出现 */
+.mid{flex:1;min-height:0;display:flex}
+#sheet{min-width:0;container-type:inline-size}
+@container (max-width:860px){.row{grid-template-columns:minmax(0,1fr)!important}.left{position:static!important;max-width:560px}}
+#chat{flex:none;width:clamp(320px,29vw,440px);display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--paper)}
+#chat[hidden]{display:none}
+.chatHead{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+#chatWord{flex:1;min-width:0;color:var(--ink-2);font-family:var(--serif);overflow-wrap:anywhere}
+#chatLog{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;font-size:15px;line-height:1.65}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;max-width:88%;padding:7px 12px;border-radius:12px;background:var(--accent-soft)}
+.msg.err{padding:8px 12px;border-radius:8px;background:var(--hl)}
+.msg code{font:.92em ui-monospace,Consolas,monospace;background:var(--mask);border-radius:4px;padding:1px 4px}
+.msg.hint{color:var(--ink-2)}
+#chatQuick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+#chatForm{display:flex;gap:8px;align-items:flex-end;padding:0 14px 14px}
+#chatInput{flex:1;height:auto;min-width:0;padding:8px 10px;resize:vertical;font:15px/1.5 var(--sans)}
+#chatSend{height:40px}
+@media (max-width:760px){.mid{flex-direction:column}#chat{width:auto;height:46%;border-left:0;border-top:1px solid var(--line)}}
 
 /* status bar */
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:5px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
@@ -169,15 +205,27 @@ dialog .field{width:100%;height:34px;font-size:14px}
     <button type="button" class="btn" id="accent" title="切换美音 / 英音">美音</button>
     <button type="button" class="btn" id="rate" title="发音的播放速度">语速 1×</button>
     <button type="button" class="btn" id="synth" aria-pressed="false" hidden title="录音放不了时，用电脑合成的语音读">合成语音</button>
+    <button type="button" class="btn" id="chatToggle" aria-pressed="true" hidden>问 Claude</button>
     <button type="button" class="btn primary" id="addBtn">+ 添加单词</button>
     <claude-share></claude-share>
   </div>
 </header>
 
+<div class="mid">
 <main id="sheet">
   <div id="grid"></div>
   <div id="empty" style="display:flex">正在加载词库…</div>
 </main>
+<aside id="chat" aria-label="问 Claude" hidden>
+  <div class="chatHead"><strong>问 Claude</strong><span id="chatWord"></span><button type="button" class="btn" id="chatClear">清空</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <div id="chatQuick"></div>
+  <form id="chatForm">
+    <textarea id="chatInput" class="field" rows="3" placeholder="问这个词、这句例句、这个冠词……" aria-label="问题"></textarea>
+    <button type="submit" class="btn primary" id="chatSend">发送</button>
+  </form>
+</aside>
+</div>
 
 <footer class="foot">
   <span class="hint">看图想词义 · 点单词发音 · 点灰框看讲解并收进生词本 · 点 ★ 移出</span>
@@ -387,7 +435,17 @@ function rowEl(it) {
     ex.append(el('h2', '', '论文例句'), x, el('p', 'zh', n.zh));
     const gr = el('section', 'sec');
     gr.append(el('h2', '', '语法'));
-    n.gram.forEach(g => gr.append(el('h3', '', g[0]), el('p', '', g[1])));
+    const sk = el('dl', 'sk');                     // 先把句子拆开
+    n.sk.forEach(([k, t]) => { const d = el('div', ''), v = el('dd', '', t); v.lang = 'en'; d.append(el('dt', '', k), v); sk.append(d); });
+    gr.append(el('h3', '', '先拆句子'), sk);
+    n.gram.forEach((g, i) => {
+      const steps = el('ol', 'steps');
+      g.steps.forEach(t => steps.append(el('li', '', t)));
+      gr.append(el('h3', 'pt', (i + 1) + '. ' + g.t), el('p', '', g.what), el('h4', '', '一步一步来'), steps, el('h4', '', '公式'), el('p', 'fm', g.f), el('h4', '', '再看几句'));
+      g.eg.forEach(([en, zh]) => { const q = el('p', 'eg', en); q.append(el('small', '', zh)); gr.append(q); });
+      gr.append(el('h4', '', '常见错误'));
+      g.bad.forEach(([no, ok, why]) => { const d = el('div', 'bad'); d.append(el('p', 'no', no), el('p', 'ok', ok), el('small', '', why)); gr.append(d); });
+    });
     const ar = el('section', 'sec'), ul = el('ol', 'arts');
     const marks = n.ex.match(ARTICLE);
     n.art.forEach((a, i) => { const li = document.createElement('li'); li.append(chip(marks[i], i + 1), el('span', '', a)); ul.append(li); });
@@ -482,6 +540,7 @@ function render() {
   }
 
   $('pageInfo').textContent = `/ ${list.length} 词`;
+  drawChat();
   $('jump').value = state.page + 1;
   $('jump').max = pages;
   saveLocal();
@@ -757,6 +816,122 @@ $('addForm').addEventListener('submit', e => {
   $('newWord').focus();
 });
 
+/* ---------- 问 Claude：只有用 wordsheet_local.py 在自己电脑上打开时才启用 ---------- */
+let chatOn = false, chatBusy = null, chatKey = '';
+const CHAT_STORE = 'wordsheet-chat';
+let chats = {};
+try { chats = JSON.parse(localStorage.getItem(CHAT_STORE)) || {}; } catch (e) {}
+const QUICK = [
+  ['再来一个例句', '再给我一个像论文里会用的例句，用上这个词，并逐个解释里面的冠词。'],
+  ['考我冠词', '用这个词出一道冠词填空题：给一个论文风格的句子，把所有冠词位置挖空（包括不加冠词的位置），先不要给答案，等我回答再批改。'],
+  ['近义词区别', '这个词和它常见的近义词有什么区别？论文里什么时候用哪个？'],
+  ['帮我改句子', null]
+];
+const plain = t => t.replace(/[{}*]/g, '').replace(/\[∅\] ?/g, '').replace(/\[(\w+)\]/g, '$1');
+function chatItem() { const r = grid.querySelector('.row'); return r ? index.get(r.dataset.k) : null; }
+function chatContext(it) {
+  const n = it.n;
+  return ['单词：' + it.w, '释义：' + it.m, it.e && '英文解释：' + it.e, it.f && '词典义项：' + it.f,
+    n && '记忆法：' + n.hook + '（' + n.real + '）', n && '例句：' + plain(n.ex) + '\n译文：' + n.zh,
+    n && '语法讲解：' + n.gram.map(g => g.t + '：' + g.what + ' 公式：' + g.f).join('\n'), n && '冠词讲解：' + n.art.join('\n')].filter(Boolean).join('\n');
+}
+function rich(box, text) {                          // 只认 **加粗** 和 `代码`，其余都当普通文字
+  box.replaceChildren();
+  for (const p of text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/)) {
+    if (/^\*\*.+\*\*$/.test(p)) { const b = document.createElement('strong'); b.textContent = p.slice(2, -2); box.append(b); }
+    else if (/^`.+`$/.test(p)) { const c = document.createElement('code'); c.textContent = p.slice(1, -1); box.append(c); }
+    else box.append(p);
+  }
+}
+function drawChat() {                               // 每个词有自己的一段对话
+  if (!chatOn) return;
+  const it = chatItem(), k = it ? key(it.w) : '';
+  if (k === chatKey) return;
+  if (chatBusy) chatBusy.abort();
+  chatKey = k;
+  $('chatWord').textContent = it ? it.w : '';
+  const log = $('chatLog');
+  log.replaceChildren(...(chats[k] || []).map(m => { const d = el('div', 'msg ' + m.role); rich(d, m.text); return d; }));
+  if (!log.childElementCount) log.append(el('div', 'msg hint', it ? '关于 ' + it.w + '，想问什么都可以。Claude 知道你正在看这个词和这句例句。' : ''));
+  log.scrollTop = log.scrollHeight;
+}
+function saveChat(k, list) {
+  delete chats[k];
+  if (list.length) chats[k] = list.slice(-30);      // 重新放到最后；只留最近聊过的 80 个词
+  Object.keys(chats).slice(0, -80).forEach(o => delete chats[o]);
+  try { localStorage.setItem(CHAT_STORE, JSON.stringify(chats)); } catch (e) {}
+}
+async function sendChat(q) {
+  const it = chatItem();
+  if (!it || !q || chatBusy) return;
+  const k = key(it.w), log = $('chatLog'), history = chats[k] || [], ctl = chatBusy = new AbortController();
+  log.querySelectorAll('.hint').forEach(n => n.remove());
+  const mine = el('div', 'msg user', q), box = el('div', 'msg assistant', '在想……');
+  log.append(mine, box);
+  log.scrollTop = log.scrollHeight;
+  $('chatSend').textContent = '停止';
+  let text = '', err = '';
+  try {
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ question: q, context: chatContext(it), history }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    for (let buf = ''; ;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const l of lines) { const d = JSON.parse(l); if (d.t) text += d.t; if (d.err) err = d.err; }
+      const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (text) rich(box, text);
+      if (stick) log.scrollTop = log.scrollHeight;
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') err = '连不上本地程序。看看运行 wordsheet_local.py 的窗口是不是关了。';
+  }
+  if (text) saveChat(k, history.concat({ role: 'user', text: q }, { role: 'assistant', text }));
+  else if (!err) box.textContent = '（已停止）';
+  if (err) { if (!text) box.remove(); log.append(el('div', 'msg err', err)); log.scrollTop = log.scrollHeight; }
+  if (chatBusy === ctl) { chatBusy = null; $('chatSend').textContent = '发送'; }
+}
+async function initChat() {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  try {
+    const r = await fetch('/api/health');
+    if (!r.ok || (await r.json()).app !== 'wordsheet-local') return;
+  } catch (e) { return; }
+  chatOn = true;
+  $('chat').hidden = $('chatToggle').hidden = false;
+  $('chatQuick').append(...QUICK.map(([label, q]) => {
+    const b = el('button', 'btn', label);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      if (q) return sendChat(q);
+      $('chatInput').value = '帮我改这句话，重点看冠词和这个词用得对不对：\n';
+      $('chatInput').focus();
+    });
+    return b;
+  }));
+  drawChat();
+}
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (chatBusy) return chatBusy.abort();
+  const q = $('chatInput').value.trim();
+  if (!q) return;
+  $('chatInput').value = '';
+  sendChat(q);
+});
+$('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!chatBusy) $('chatForm').requestSubmit(); }
+});
+$('chatClear').addEventListener('click', () => { if (chatBusy) chatBusy.abort(); saveChat(chatKey, []); chatKey = null; drawChat(); });
+$('chatToggle').addEventListener('click', () => {
+  const h = $('chat').hidden = !$('chat').hidden;
+  $('chatToggle').setAttribute('aria-pressed', !h);
+});
+
 /* ---------- 启动；页面被新版本刷新时保留当前的视图、分类、搜索和页码 ---------- */
 let started = false;
 function start(d) {
@@ -769,6 +944,7 @@ function start(d) {
   if (Number.isInteger(d.page)) state.page = d.page;
   render();
   initSync();
+  initChat();
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && hot.snapshot) hot.snapshot(() => ({ view: state.view, cat: state.cat, q: state.q, page: state.page })); } catch (e) {}
