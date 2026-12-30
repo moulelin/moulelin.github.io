@@ -6,17 +6,17 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>生词本</title>
-<meta name="claude:search" content="满屏多列的英语单词表，每页 500 个词，含学术写作、雅思话题、演讲汇报和闲聊短语。左边是英文，点击发音；右边的中文释义默认遮住，点击显示并把这个词收进生词本。可以按分类筛选、搜索、乱序，也可以添加自己的单词。A dense multi-column English vocabulary sheet with hidden Chinese meanings and a personal word notebook.">
+<meta name="claude:search" content="图片卡片式的英语生词本，每页 10 个词。每张卡片上是一幅帮助记忆的小画或一句画面描述，下面是英文单词，点击发音；中文释义默认遮住，点击显示并收进生词本。可以按分类筛选、搜索、乱序、跳页，也可以添加自己的单词。English vocabulary picture cards with hidden Chinese meanings and a personal word notebook.">
 <link rel="preconnect" href="https://dict.youdao.com">
 <link rel="dns-prefetch" href="https://dict.youdao.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: one screen. Slim toolbar, then a sheet of 500 word | covered-meaning rows flowing down as many columns as fit, then a slim status bar. */
+  /* layout: slim toolbar, then a page of 10 picture cards (5 x 2 on a laptop, one column on a phone), then a slim status bar with the pager. */
   --bg:#e9edf2; --paper:#fbfcfd; --ink:#16202b; --ink-2:#506070; --line:#d3dae2; --line-soft:#e8ecf1;
   --mask:#dde4ec; --mask-h:#c9d3de; --hover:#f1f4f8;
-  --accent:#1d4fd7; --accent-soft:#e3eafc; --on-accent:#ffffff; --star:#d08a00; --hl:#fff0b3;
+  --accent:#1d4fd7; --accent-soft:#e3eafc; --on-accent:#ffffff; --star:#d08a00; --root:#d1343a; --hl:#fff0b3;
   --serif:"Source Serif 4",Georgia,"Songti SC","Noto Serif SC",serif;
   --sans:"IBM Plex Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
   color-scheme:light;
@@ -24,13 +24,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
   --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
-  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --hl:#4a4116;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --root:#ff8a8d; --hl:#4a4116;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0f141a; --paper:#151b23; --ink:#e4e9ef; --ink-2:#9aa7b5; --line:#2a3541; --line-soft:#1e2630;
   --mask:#232d39; --mask-h:#2e3a48; --hover:#1a212b;
-  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --hl:#4a4116;
+  --accent:#8fa8ff; --accent-soft:#1c2647; --on-accent:#0f141a; --star:#f0b93a; --root:#ff8a8d; --hl:#4a4116;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -58,70 +58,34 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .gap{flex:1 1 0}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 
-/* sheet */
-#sheet{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--paper)}
-#sheet.scroll{overflow-y:auto}
-#grid{display:grid;grid-auto-flow:column;justify-content:start;--fs:12px;font-size:var(--fs)}
-.row{display:grid;grid-template-columns:minmax(40%,max-content) minmax(0,1fr) 1.2em;align-items:center;column-gap:.4em;min-width:0;min-height:0;overflow:hidden;padding:0 .3em 0 .55em;border-right:1px solid var(--line);border-bottom:1px solid var(--line-soft)}
-.row :focus-visible{outline-offset:-2px}
-.row:hover{background:var(--hover)}
-.row.playing{background:var(--hl)}
-.w,.m{display:block;min-width:0;border:0;background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w{padding:0;font:500 1em/1.3 var(--serif)}
+/* cards */
+#sheet{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:14px;max-width:1720px;margin:0 auto;padding:14px 16px 20px}
+.row{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.row.playing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.art{position:relative;flex:none;aspect-ratio:4/3;background:var(--accent-soft)}
+.art img{display:block;width:100%;height:100%}
+.art p{position:absolute;inset:0;margin:0;padding:18px 20px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 18px/1.55 var(--serif);text-wrap:balance}
+.w{display:flex;align-items:center;gap:8px;margin:0;padding:10px 46px 8px 14px;border:0;background:none;text-align:left;font:600 21px/1.25 var(--serif);overflow-wrap:anywhere}
 .w:hover{color:var(--accent)}
-#grid.all .row.inbook .w{color:var(--accent)}
-.m{height:1.35em;line-height:1.35em;padding:0 .35em;border-radius:.25em;background:var(--mask);font-size:.9em;color:var(--ink-2);text-overflow:clip}
+.w b{font-weight:inherit;color:var(--root)}
+.w svg{flex:none;width:17px;height:17px;color:var(--ink-2)}
+.m{flex:none;margin:0 14px 14px;padding:9px 0;border-radius:8px;background:var(--mask);color:var(--ink-2);text-align:center;font-size:13px;cursor:pointer}
 .m:hover{background:var(--mask-h)}
-.m .g{visibility:hidden}
-.m .f,.m .e,.m .s,.m .x,.m .pic,.m .cr,.m .more{display:none}
-.m{cursor:pointer}
-.row.open .m{position:relative;z-index:1;overflow:visible;background:none;padding-left:0}
-.row.open .m .g{visibility:visible;background:var(--paper);padding-right:.35em;border-radius:.2em}
-.k{width:1.2em;height:1.3em;padding:0;border:0;background:none;color:var(--line);font-size:.95em;line-height:1}
-.k:hover{color:var(--star)}
-.row.inbook .k{color:var(--star)}
+.m>*{display:none}
+.m .hide{display:block}
+.row.open .m{padding:0;background:none;text-align:left;font-size:14px;line-height:1.5}
+.row.open .m>*{display:block}
+.row.open .m .hide{display:none}
+.m .g{color:var(--ink);font-size:16px;font-weight:600}
+.m .e{color:var(--accent)}
+.m .t{margin-top:6px;padding-left:8px;border-left:3px solid var(--star);color:var(--ink)}
+.m .f{margin-top:6px;white-space:pre-line;font-size:12.5px}
+.k{position:absolute;right:4px;bottom:auto;width:40px;height:40px;padding:0;border:0;background:none;color:var(--mask-h);font-size:19px;line-height:1}
+.head{position:relative;display:flex;flex-direction:column}
+.head .k{top:2px}
+.k:hover,.row.inbook .k{color:var(--star)}
 #empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-2)}
-
-/* phone: taller rows, bigger tap targets */
-#grid.touch .row{grid-template-columns:minmax(40%,max-content) minmax(0,1fr) 2.2em;padding:0 .2em 0 .8em}
-#grid.touch .w{align-self:stretch;line-height:var(--rowh)}
-#grid.touch .m{height:calc(var(--rowh) - 12px);line-height:calc(var(--rowh) - 12px)}
-#grid.touch .k{width:2.2em;height:var(--rowh);font-size:1.15em}
-#grid.touch .row{align-items:start}
-#grid.touch .m{margin:6px 0}
-#grid.touch .row.open .m{height:auto;margin:0;padding:9px 0;white-space:normal;line-height:1.45}
-#grid.touch .row.open .m .g{display:block;padding:0;background:none;color:var(--ink);font-weight:500}
-#grid.touch .row.open .m .e{display:block;margin-top:1px;color:var(--accent)}
-#grid.touch .row.open .m .s{display:block;margin-top:4px;padding-left:8px;border-left:3px solid var(--star);color:var(--ink)}
-#grid.touch .row.open .m .x{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--accent);font-size:.9em}
-#grid.touch .row.open .m .more{display:flex}
-#grid.touch .row.open .m .pic{display:block;margin-top:8px;max-width:100%;max-height:170px;border-radius:6px}
-#grid.touch .row.open .m .cr{display:block;margin-top:2px;font-size:.75em;color:var(--ink-2)}
-#grid.touch .row.open .m .f{display:block;margin-top:2px;white-space:pre-line;font-size:.92em}
-
-/* full-entry card (desktop) */
-#pop{position:fixed;z-index:20;width:min(360px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:0 8px 28px rgba(10,16,24,.2);font-size:13.5px;line-height:1.55}
-#pop[hidden]{display:none}
-#pop p{margin:6px 0 0}
-.pw{display:flex;align-items:baseline;gap:10px}
-#popWord{font:600 18px/1.2 var(--serif);overflow-wrap:anywhere}
-#popPhon{flex:1;color:var(--ink-2);font-size:12.5px}
-#popSay{height:24px;align-self:center}
-#popGloss{color:var(--accent);font-weight:600}
-#popEn{font-family:var(--serif);font-size:14.5px}
-#popScene{padding-left:8px;border-left:3px solid var(--star)}
-#popImg{height:24px;align-self:center}
-#popImg[hidden]{display:none}
-.more{flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-2)}
-#popMore{display:flex}
-#popMore[hidden]{display:none}
-.more img{height:78px;max-width:48%;border-radius:5px;object-fit:cover}
-.more .cr{flex-basis:100%;font-size:11px}
-#popPic{display:block;margin-top:8px;max-width:100%;max-height:180px;border-radius:6px}
-#popPic[hidden],#popCr[hidden]{display:none}
-#popCr{display:block;margin-top:2px;font-size:11px;color:var(--ink-2)}
-#popFull{white-space:pre-line;color:var(--ink-2)}
-#popNote{color:var(--ink-2);font-size:12px}
 
 /* status bar */
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:5px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
@@ -129,6 +93,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .pager{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .pager button{width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:15px;line-height:1}
 .pager button:disabled{opacity:.35;cursor:default}
+#jump{width:58px;height:24px;padding:0 4px;text-align:center}
 
 @media (max-width:760px){
   .bar{padding:6px 10px;gap:6px}
@@ -140,9 +105,11 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
   .tools{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none}
   .tools::-webkit-scrollbar{display:none}
   .tools .btn{flex:none;height:32px}
-  #fit{display:none}
   .foot{padding:6px 10px}
-  .foot .hint{display:none}
+  .foot .hint,.foot #audioState:not(.warn),.foot #syncState:not(.warn){display:none}
+  #grid{padding:12px;gap:12px}
+  .w{font-size:25px}.m{padding:12px 0;font-size:15px}.row.open .m{font-size:16px}.m .g{font-size:18px}.m .f{font-size:14px}.art p{font-size:21px}
+  #jump{height:32px}
   .pager{width:100%;justify-content:space-between}
   .pager button{width:48px;height:32px}
 }
@@ -178,9 +145,6 @@ dialog .field{width:100%;height:34px;font-size:14px}
     <button type="button" class="btn" id="accent" title="切换美音 / 英音">美音</button>
     <button type="button" class="btn" id="rate" title="发音的播放速度">语速 1×</button>
     <button type="button" class="btn" id="synth" aria-pressed="false" hidden title="录音放不了时，用电脑合成的语音读">合成语音</button>
-    <button type="button" class="btn" id="fit" aria-pressed="true" title="一屏放下整页 500 个词">满屏</button>
-    <button type="button" class="btn" id="smaller" title="字小一点">A−</button>
-    <button type="button" class="btn" id="larger" title="字大一点，页面改为上下滚动">A+</button>
     <button type="button" class="btn primary" id="addBtn">+ 添加单词</button>
     <claude-share></claude-share>
   </div>
@@ -192,28 +156,16 @@ dialog .field{width:100%;height:34px;font-size:14px}
 </main>
 
 <footer class="foot">
-  <span class="hint">点单词发音 · 点灰条看释义并收进生词本 · 点 ★ 移出</span>
+  <span class="hint">看图想词义 · 点单词发音 · 点灰条看释义并收进生词本 · 点 ★ 移出</span>
   <span id="audioState">发音：有道词典</span>
   <span id="syncState">生词本保存在这个浏览器里</span>
   <span class="gap"></span>
   <div class="pager">
-    <span id="pageInfo"></span>
+    <label>第 <input id="jump" class="field" type="number" min="1" inputmode="numeric" aria-label="跳到第几页"></label><span id="pageInfo"></span>
     <button type="button" id="prev" aria-label="上一页" title="上一页（←）">‹</button>
     <button type="button" id="next" aria-label="下一页" title="下一页（→）">›</button>
   </div>
 </footer>
-
-<div id="pop" role="dialog" aria-label="完整释义" hidden>
-  <div class="pw"><strong id="popWord"></strong><span id="popPhon"></span><button type="button" class="btn" id="popImg">看图</button><button type="button" class="btn" id="popSay">发音</button></div>
-  <p id="popGloss"></p>
-  <p id="popEn"></p>
-  <p id="popScene"></p>
-  <img id="popPic" alt="" hidden>
-  <span id="popCr" hidden>图片来自维基百科</span>
-  <div id="popMore" class="more" hidden></div>
-  <p id="popFull"></p>
-  <p id="popNote">词典里没有收录更多义项。</p>
-</div>
 
 <dialog id="addDlg" aria-labelledby="addTitle">
   <form id="addForm">
@@ -231,26 +183,32 @@ dialog .field{width:100%;height:34px;font-size:14px}
 
 
 <script>
-/* ---------- 词库：每条是 [分类, 单词, 本表释义, 音标, 词典义项]。离线版内嵌在页面里，在线版读旁边的 words.json ---------- */
+/* ---------- 词库：每条是 [分类, 单词, 本表释义, 音标, 词典义项, 英文解释, 画面句, 配图文件名, 图的联想, 要标红的词根]。离线版内嵌在页面里，在线版读旁边的 words.json ---------- */
 const MINE = '我添加的';
-const PER_PAGE = 500;
+const PER_PAGE = 10;
+const DRAWN = '有图画的词';
+let artData = {};                    // 离线版：配图文件名 → 内嵌的 SVG
 const key = w => w.trim().toLowerCase();
 const base = [], catNames = [];
 let ready = false;
 function ingest(rows) {
   const seen = new Set();
-  for (const [cat, w, m, p, f, e, sc, wiki] of rows) {
+  for (const [cat, w, m, p, f, e, sc, art, tip, root] of rows) {
     if (!catNames.includes(cat)) catNames.push(cat);
     if (seen.has(key(w))) continue;
     seen.add(key(w));
-    base.push({ w, m, p: p || '', f: f || '', e: e || '', s: sc || '', i: wiki || '', cat });
+    base.push({ w, m, p: p || '', f: f || '', e: e || '', s: sc || '', art: art || '', tip: tip || '', root: root || '', cat });
   }
   ready = true;
 }
 async function loadData() {
   const el = document.getElementById('inlineData');
-  if (el) return ingest(JSON.parse(el.textContent));
-  const r = await fetch('words.json');
+  if (el) {
+    const d = JSON.parse(el.textContent);
+    artData = d.art;
+    return ingest(d.rows);
+  }
+  const r = await fetch('words.json', { cache: 'no-cache' });     // 每次都问一下有没有新版
   if (!r.ok) throw new Error('HTTP ' + r.status);
   ingest(await r.json());
 }
@@ -269,16 +227,17 @@ const state = {
   book: new Set(saved.book || []),        // 生词本里的词（点过释义的 + 自己加的）
   custom: saved.custom || [],             // 自己添加的 {w, m}
   accent: saved.accent === 'uk' ? 'uk' : 'us',
-  size: Number.isInteger(saved.size) ? Math.min(3, Math.max(0, saved.size)) : (matchMedia('(max-width: 760px)').matches ? 1 : 0),
   rate: [0, 1, 2].includes(saved.rate) ? saved.rate : 0,     // 语速档位，见 RATES
   synth: saved.synth === true,           // 录音放不了时是否允许用合成语音（默认不用）
-  view: 'all', cat: '', q: '', page: 0,
+  view: saved.view === 'book' ? 'book' : 'all', cat: typeof saved.cat === 'string' ? saved.cat : '', q: '',
+  page: Number.isInteger(saved.page) ? saved.page : 0,      // 下次打开回到上次看的那一页
   showAll: false, flipped: new Set(), order: null
 };
 function saveLocal() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      book: [...state.book], custom: state.custom, accent: state.accent, size: state.size, synth: state.synth, rate: state.rate
+      book: [...state.book], custom: state.custom, accent: state.accent, synth: state.synth, rate: state.rate,
+      view: state.view, cat: state.cat, page: state.q || state.order ? 0 : state.page
     }));
   } catch (e) {}
 }
@@ -331,12 +290,6 @@ async function initSync() {
   } catch (e) { /* 留在本地模式 */ }
 }
 
-const mq = matchMedia('(max-width: 760px)');          // 手机：单列或两列，上下滚动
-const SIZES_D = [null, 12, 14, 16.5];   // 电脑：null = 满屏，按屏幕大小自动算字号
-const SIZES_M = [13, 15, 17, 19.5];
-const sizes = () => mq.matches ? SIZES_M : SIZES_D;
-const LH = 1.45, MIN_FS = 9, MAX_FS = 16, PCT = 0.85;
-
 const $ = id => document.getElementById(id);
 const sheet = $('sheet'), grid = $('grid'), empty = $('empty');
 let index = new Map();
@@ -348,104 +301,67 @@ function words() {
   return list;
 }
 
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const artUrl = a => artData[a] ? 'data:image/svg+xml,' + encodeURIComponent(artData[a]) : 'art/' + a + '.svg';
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
 function rowEl(it) {
   const k = key(it.w), inbook = state.book.has(k);
   const open = state.showAll !== state.flipped.has(k);
-  const r = document.createElement('div');
-  r.className = 'row' + (open ? ' open' : '') + (inbook ? ' inbook' : '');
+  const r = el('article', 'row' + (open ? ' open' : '') + (inbook ? ' inbook' : ''));
   r.dataset.k = k;
 
-  const w = document.createElement('button');
-  w.type = 'button'; w.className = 'w'; w.textContent = it.w; w.title = it.w + ' · 点击发音';
+  const pic = el('div', 'art');                    // 有画的放画，还没画的放那句画面描述
+  const words = () => { const p = document.createElement('p'); p.textContent = it.s || it.e || it.w; pic.replaceChildren(p); };
+  if (it.art) {
+    const img = new Image();
+    img.alt = it.s || '';
+    img.onerror = words;
+    img.src = artUrl(it.art);
+    pic.append(img);
+  } else words();
 
-  const m = document.createElement('div');          // 不用 <button>：里面要放“看图”链接和照片
-  m.className = 'm'; m.tabIndex = 0; m.setAttribute('role', 'button');
-  const g = document.createElement('span');
-  g.className = 'g';
-  g.textContent = it.m || '（未填释义）';
-  m.append(g);
-  if (it.e) {                                      // 简单英文解释
-    const e = document.createElement('span');
-    e.className = 'e';
-    e.textContent = it.e;
-    m.append(e);
+  const head = el('div', 'head');
+  const w = el('button', 'w');
+  w.type = 'button'; w.title = '点击发音';
+  const name = document.createElement('span'), at = it.root ? it.w.toLowerCase().indexOf(it.root) : -1;
+  if (at < 0) name.textContent = it.w;
+  else {
+    const b = document.createElement('b');
+    b.textContent = it.w.slice(at, at + it.root.length);
+    name.append(it.w.slice(0, at), b, it.w.slice(at + it.root.length));
   }
-  if (it.s) {                                      // 画面句
-    const sc = document.createElement('span');
-    sc.className = 's';
-    sc.textContent = it.s;
-    m.append(sc);
-  }
-  if (it.f || it.p) {                              // 完整义项：手机上揭开后直接显示在这一行里
-    const f = document.createElement('span');
-    f.className = 'f';
-    f.textContent = (it.p ? '/' + it.p + '/\n' : '') + (it.f || '');
-    m.append(f);
-  }
-  if (canSearchPics(it)) {                         // 看图：在这一行里直接加载几张图，不离开页面
-    const x = document.createElement('button');
-    x.type = 'button'; x.className = 'x'; x.textContent = '看图';
-    m.append(x);
-  }
+  w.append(name);
+  w.insertAdjacentHTML('beforeend', SPEAKER);
+  const c = el('button', 'k', '★');
+  c.type = 'button';
+  setStarLabel(c, inbook);
+  head.append(w, c);
+
+  const m = el('div', 'm');
+  m.tabIndex = 0; m.setAttribute('role', 'button');
+  m.append(el('span', 'hide', '点击看释义'), el('span', 'g', it.m || '（未填释义）'));
+  if (it.e) m.append(el('span', 'e', it.e));
+  if (it.tip) m.append(el('span', 't', it.tip));
+  if (it.f || it.p) m.append(el('span', 'f', (it.p ? '/' + it.p + '/\n' : '') + (it.f || '')));
   setMeaningLabel(m, it, open);
 
-  const c = document.createElement('button');
-  c.type = 'button'; c.className = 'k'; c.textContent = '★';
-  setStarLabel(c, inbook);
-
-  r.append(w, m, c);
+  r.append(pic, head, m);
   return r;
 }
 function setMeaningLabel(btn, it, open) {
-  btn.title = open ? [it.m, it.e, it.s, it.f].filter(Boolean).join('\n') : '';          // 没揭开时不在悬停提示里泄露答案
-  btn.setAttribute('aria-label', open ? '隐藏释义' : '显示释义并加入生词本');
+  if (open) btn.removeAttribute('aria-label');
+  else btn.setAttribute('aria-label', '显示释义并加入生词本');
+  btn.setAttribute('aria-expanded', open);
 }
 function setStarLabel(btn, inbook) {
   btn.title = inbook ? '移出生词本' : '加入生词本';
   btn.setAttribute('aria-label', btn.title);
   btn.setAttribute('aria-pressed', inbook);
-}
-
-/* 估算一行需要多宽（单位 em）：英文约半个字宽，中文一个字宽 */
-const tw = t => { let n = 0; for (const ch of t) n += ch.charCodeAt(0) > 0x2e7f ? 1 : ch === ' ' ? 0.3 : 0.54; return n; };
-const need = it => Math.min(27, Math.max(11, tw(it.w) + tw(it.m || '（未填释义）') * 0.9 + (mq.matches ? 4.6 : 3.2)));
-const sum = a => a.reduce((x, y) => x + y, 0);
-/* 每一列按自己那一列的词来定宽度：短语多的列宽一些，短词多的列窄一些 */
-function colNeeds(needs, rows) {
-  const out = [];
-  for (let i = 0; i < needs.length; i += rows) {
-    const col = needs.slice(i, i + rows).sort((a, b) => a - b);
-    out.push(col[Math.min(col.length - 1, Math.floor(col.length * PCT))]);
-  }
-  return out;
-}
-/* 这一页怎么排：满屏模式下挑一个让字最大的列数；放不下或手动调大字号时改为上下滚动 */
-function layout(slice) {
-  const n = Math.max(1, slice.length), W = sheet.clientWidth, H = sheet.clientHeight;
-  const needs = slice.length ? slice.map(need) : [14];
-  const fixed = fs => {
-    const rowH = mq.matches ? Math.max(40, Math.round(fs * 2.5)) : Math.round(fs * LH + 2);
-    const minRows = Math.max(1, Math.floor(H / rowH));
-    let pick = null;
-    for (let c = 1; c <= 40; c++) {
-      const rows = Math.max(Math.ceil(n / c), minRows);
-      const cn = colNeeds(needs, rows);
-      if (pick && sum(cn) * fs > W) break;
-      pick = { fit: false, fs, rows, rowH, cn };
-      if (rows === minRows) break;
-    }
-    return pick;
-  };
-  if (sizes()[state.size]) return fixed(sizes()[state.size]);
-  let best = null;
-  for (let c = 1; c <= 40; c++) {
-    const rows = Math.ceil(n / c), cn = colNeeds(needs, rows);
-    const fs = Math.min(H / rows / LH, W / sum(cn));
-    if (!best || fs > best.fs) best = { fit: true, fs, rows, cn };
-  }
-  if (best.fs < MIN_FS) return fixed(MIN_FS);
-  if (best.fs > MAX_FS) return fixed(MAX_FS);
-  return best;
 }
 
 function counts(all) {
@@ -455,15 +371,15 @@ function counts(all) {
 
 function render() {
   if (!ready) return;
-  hidePop();
   const all = words();
   counts(all);
 
   const viewList = state.view === 'book' ? all.filter(it => state.book.has(key(it.w))) : all;
-  const names = catNames.concat(state.custom.length ? [MINE] : []);
+  const names = [DRAWN].concat(catNames, state.custom.length ? [MINE] : []);
   if (state.cat && !names.includes(state.cat)) state.cat = '';
   const per = new Map();
   for (const it of viewList) per.set(it.cat, (per.get(it.cat) || 0) + 1);
+  per.set(DRAWN, viewList.filter(it => it.art).length);
   const sel = $('cat');
   sel.replaceChildren(new Option('全部分类 · ' + viewList.length, ''),
     ...names.map(n => new Option(n + ' · ' + (per.get(n) || 0), n)));
@@ -471,7 +387,7 @@ function render() {
 
   const q = state.q.trim().toLowerCase();
   let list = viewList.filter(it =>
-    (!state.cat || it.cat === state.cat) &&
+    (!state.cat || (state.cat === DRAWN ? it.art : it.cat === state.cat)) &&
     (!q || it.w.toLowerCase().includes(q) || (it.m || '').toLowerCase().includes(q) || (it.f || '').includes(q) || (it.e || '').toLowerCase().includes(q) || (it.s || '').includes(q)));
   if (state.order) list = list.slice().sort((a, b) => rank(a) - rank(b));
 
@@ -479,17 +395,6 @@ function render() {
   state.page = Math.min(Math.max(0, state.page), pages - 1);
   const slice = list.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
 
-  const L = layout(slice);
-  const stretch = mq.matches || sum(L.cn) * L.fs >= sheet.clientWidth * 0.75;      // 电脑上词少时不把几列硬拉满整屏
-  sheet.classList.toggle('scroll', !L.fit);
-  grid.className = state.view + (mq.matches ? ' touch' : '');
-  grid.style.setProperty('--rowh', (L.rowH || 0) + 'px');
-  grid.style.setProperty('--fs', L.fs + 'px');
-  grid.style.gridTemplateColumns = L.cn.map(x => stretch ? `minmax(0, ${x.toFixed(2)}fr)` : x.toFixed(2) + 'em').join(' ');
-  grid.style.gridTemplateRows = L.fit ? `repeat(${L.rows}, minmax(0, 1fr))`
-    : mq.matches ? `repeat(${L.rows}, minmax(${L.rowH}px, auto))`          // 手机：揭开后这一行按内容变高
-    : `repeat(${L.rows}, ${L.rowH}px)`;
-  grid.style.height = L.fit ? '100%' : mq.matches ? 'auto' : (L.rows * L.rowH) + 'px';
   grid.replaceChildren(...slice.map(rowEl));
 
   empty.style.display = list.length ? 'none' : 'flex';
@@ -499,7 +404,10 @@ function render() {
       : '词库是空的。';
   }
 
-  $('pageInfo').textContent = `第 ${state.page + 1} / ${pages} 页 · 本页 ${slice.length} 词 · 共 ${list.length} 词`;
+  $('pageInfo').textContent = `/ ${pages} 页 · 共 ${list.length} 词`;
+  $('jump').value = state.page + 1;
+  $('jump').max = pages;
+  saveLocal();
   $('prev').disabled = state.page === 0;
   $('next').disabled = state.page >= pages - 1;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
@@ -507,9 +415,6 @@ function render() {
   $('revealAll').textContent = state.showAll ? '隐藏全部释义' : '显示全部释义';
   $('shuffle').setAttribute('aria-pressed', !!state.order);
   $('accent').textContent = state.accent === 'uk' ? '英音' : '美音';
-  $('fit').setAttribute('aria-pressed', !mq.matches && state.size === 0);
-  $('smaller').disabled = state.size === 0;
-  $('larger').disabled = state.size === 3;
   $('rate').textContent = '语速 ' + RATES[state.rate] + '×';
   $('synth').setAttribute('aria-pressed', state.synth);
   if (state.synth) $('synth').hidden = false;
@@ -650,135 +555,11 @@ function browserSpeak(word) {
   }
 }
 
-/* ---------- 画面：看图链接，和具体名词的维基百科照片 ---------- */
-const NO_PIC_CATS = new Set(['雅思·健康与医学', '雅思·法律与犯罪']);      // 这些话题搜出来的图可能让人不适，不提供搜图
-const NO_PIC_WORDS = new Set(['massacre', 'genocide', 'plague', 'slavery', 'annihilate', 'persecute', 'persecution', 'martyr',
-  'riot', 'coup', 'extremism', 'famine', 'devour', 'sewage', 'mate', 'breed', 'burial', 'slum', 'ghetto', 'bully', 'harassment']);
-const canSearchPics = it => !!it.i || (!it.custom && !/\s/.test(it.w) && !NO_PIC_CATS.has(it.cat) && !NO_PIC_WORDS.has(key(it.w)));
-const moreCache = new Map();         // 单词 → 搜到的几张图
-async function morePics(w) {
-  if (moreCache.has(w)) return moreCache.get(w);
-  if (blockedHosts.has('en.wikipedia.org')) return null;
-  let out = null;
-  try {
-    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(w) +
-      '&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*');
-    if (r.ok) {
-      const j = await r.json();
-      out = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index)
-        .filter(p => p.thumbnail && /^https:\/\//.test(p.thumbnail.source) && !/\.svg/i.test(p.thumbnail.source))
-        .slice(0, 4).map(p => ({ src: p.thumbnail.source, title: p.title }));
-    }
-  } catch (e) {}
-  if (out) moreCache.set(w, out);
-  return out;
-}
-function fillMore(box, it) {          // 把搜到的图放进 box；手机的行内和电脑的卡片共用
-  box.textContent = '正在找图…';
-  box.hidden = false;
-  return morePics(it.w).then(list => {
-    if (!list) { box.textContent = '图片没加载出来。Claude 里的在线版连不了图片网站，请用 GitHub 上的页面；或检查网络。'; return; }
-    if (!list.length) { box.textContent = '没找到合适的图片（抽象的词通常没有）。'; return; }
-    box.replaceChildren(...list.map(p => {
-      const img = new Image();
-      img.alt = p.title; img.title = p.title; img.referrerPolicy = 'no-referrer'; img.src = p.src;
-      return img;
-    }));
-    const c = document.createElement('span');
-    c.className = 'cr'; c.textContent = '图片来自维基百科，按词搜索，不一定都贴切';
-    box.append(c);
-  });
-}
-const picCache = new Map();          // 维基百科条目名 → 图片地址（没有图则为 null）
-async function picUrl(it) {
-  if (!it.i) return null;
-  if (picCache.has(it.i)) return picCache.get(it.i);
-  if (blockedHosts.has('en.wikipedia.org')) return null;      // Claude 的在线页面不让连外部网站
-  let url = null;
-  try {
-    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(it.i.replace(/ /g, '_')));
-    if (r.ok) {
-      const j = await r.json();
-      if (j.type === 'standard' && j.thumbnail && /^https:\/\//.test(j.thumbnail.source)) url = j.thumbnail.source;
-    }
-  } catch (e) {}
-  picCache.set(it.i, url);
-  return url;
-}
-function addRowPic(row, m, it) {      // 手机：照片直接放进展开的这一行
-  if (!it.i || m.querySelector('.pic')) return;
-  picUrl(it).then(url => {
-    if (!url || !row.isConnected || !row.classList.contains('open') || m.querySelector('.pic')) return;
-    const img = new Image();
-    img.className = 'pic'; img.alt = it.w + ' 的照片'; img.referrerPolicy = 'no-referrer'; img.src = url;
-    const c = document.createElement('span');
-    c.className = 'cr'; c.textContent = '图片来自维基百科';
-    m.append(img, c);
-  });
-}
-
-/* ---------- 电脑上的完整释义卡片（手机上直接展开在行内） ---------- */
-const pop = $('pop');
-let popKey = null, popRow = null;
-function showPop(row, it) {
-  $('popWord').textContent = it.w;
-  $('popPhon').textContent = it.p ? '/' + it.p + '/' : '';
-  $('popGloss').textContent = it.m || '（未填释义）';
-  $('popEn').textContent = it.e || '';
-  $('popEn').hidden = !it.e;
-  $('popScene').textContent = it.s || '';
-  $('popScene').hidden = !it.s;
-  $('popImg').hidden = !canSearchPics(it);
-  $('popMore').hidden = true; $('popMore').textContent = '';
-  $('popPic').hidden = true; $('popCr').hidden = true;
-  const k0 = key(it.w);
-  picUrl(it).then(url => {
-    if (!url || popKey !== k0) return;
-    $('popPic').onload = () => { if (popKey === k0 && popRow) placePop(popRow); };
-    $('popPic').alt = it.w + ' 的照片';
-    $('popPic').src = url; $('popPic').hidden = false;
-    $('popCr').hidden = false;
-  });
-  $('popFull').textContent = it.f || '';
-  $('popFull').hidden = !it.f;
-  $('popNote').hidden = !!it.f;
-  pop.hidden = false;
-  popKey = k0; popRow = row;
-  placePop(row);
-}
-function placePop(row) {
-  const r = row.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
-  let top = r.bottom + 4;
-  if (top + ph > innerHeight - 8) top = r.top - ph - 4;
-  pop.style.top = Math.max(8, top) + 'px';
-  pop.style.left = Math.min(Math.max(8, r.left), innerWidth - pw - 8) + 'px';
-}
-function hidePop() { pop.hidden = true; popKey = null; popRow = null; }
-$('popImg').addEventListener('click', () => {
-  const it = index.get(popKey), row = popRow;
-  if (it) fillMore($('popMore'), it).then(() => { if (popRow === row && row) placePop(row); });
-});
-$('popSay').addEventListener('click', () => { const it = index.get(popKey); if (it && popRow) speak(it.w, popRow); });
-document.addEventListener('pointerdown', e => {
-  if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.m'))) hidePop();
-});
-addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
-sheet.addEventListener('scroll', hidePop, { passive: true });
-
 /* ---------- 交互 ---------- */
 grid.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('m')) { e.preventDefault(); e.target.click(); }
 });
 grid.addEventListener('click', e => {
-  const x = e.target.closest('.x');
-  if (x) {                                         // 行内的“看图”：就地加载图片，不折叠这一行，也不离开页面
-    const m = x.closest('.m'), it0 = index.get(x.closest('.row').dataset.k);
-    let box = m.querySelector('.more');
-    if (!box) { box = document.createElement('div'); box.className = 'more'; m.append(box); }
-    if (it0) fillMore(box, it0);
-    return;
-  }
-  if (e.target.closest('.more')) return;
   const b = e.target.closest('button, .m');
   if (!b) return;
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
@@ -787,13 +568,11 @@ grid.addEventListener('click', e => {
     speak(it.w, r);
   } else if (b.classList.contains('m')) {
     const wasOpen = state.showAll !== state.flipped.has(k);
-    if (!mq.matches && wasOpen && popKey !== k) { showPop(r, it); return; }   // 已经揭开的词：先弹出完整释义，再点一次才遮回去
+    if (wasOpen && String(getSelection())) return;   // 正在选中文字复制，不要遮回去
     state.flipped.has(k) ? state.flipped.delete(k) : state.flipped.add(k);
     const open = !wasOpen;
     r.classList.toggle('open', open);
     setMeaningLabel(b, it, open);
-    if (open && !mq.matches) showPop(r, it); else hidePop();
-    if (open && mq.matches) addRowPic(r, b, it);
     if (open && !state.book.has(k)) {              // 看了释义 = 不认识，收进生词本
       mutate(() => state.book.add(k));
       r.classList.add('inbook');
@@ -828,13 +607,12 @@ $('shuffle').addEventListener('click', () => { state.order = state.order ? null 
 $('accent').addEventListener('click', () => {
   state.accent = state.accent === 'uk' ? 'us' : 'uk'; saveLocal(); render();
 });
-function setSize(s) { state.size = Math.min(3, Math.max(0, s)); saveLocal(); render(); }
-mq.addEventListener('change', render);
 $('synth').addEventListener('click', () => { state.synth = !state.synth; saveLocal(); render(); });
 $('rate').addEventListener('click', () => { state.rate = (state.rate + 1) % RATES.length; saveLocal(); render(); });
-$('fit').addEventListener('click', () => setSize(0));
-$('smaller').addEventListener('click', () => setSize(state.size - 1));
-$('larger').addEventListener('click', () => setSize(state.size + 1));
+$('jump').addEventListener('change', e => {
+  const n = Math.round(Number(e.target.value));
+  goto(Math.min(pages, Math.max(1, n || 1)) - 1);
+});
 
 function turn(d) {
   const p = Math.min(pages - 1, Math.max(0, state.page + d));
@@ -847,18 +625,6 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); }
   if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); }
 });
-let wheelLock = 0;
-sheet.addEventListener('wheel', e => {
-  if (sheet.scrollHeight > sheet.clientHeight + 1) return;      // 能滚动时让它正常滚动
-  const now = Date.now();
-  if (Math.abs(e.deltaY) < 20 || now - wheelLock < 400) return;
-  wheelLock = now;
-  turn(e.deltaY > 0 ? 1 : -1);
-}, { passive: true });
-
-let raf = 0;
-new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(sheet);
-
 /* ---------- 添加自己的单词 ---------- */
 const dlg = $('addDlg');
 function drawCustom() {
