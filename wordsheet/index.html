@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <title>生词本</title>
 <meta name="claude:search" content="满屏多列的英语单词表，每页 500 个词，含学术写作、雅思话题、演讲汇报和闲聊短语。左边是英文，点击发音；右边的中文释义默认遮住，点击显示并把这个词收进生词本。可以按分类筛选、搜索、乱序，也可以添加自己的单词。A dense multi-column English vocabulary sheet with hidden Chinese meanings and a personal word notebook.">
+<link rel="preconnect" href="https://dict.youdao.com">
+<link rel="dns-prefetch" href="https://dict.youdao.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -137,6 +139,7 @@ dialog .field{width:100%;height:34px;font-size:14px}
     <button type="button" class="btn" id="revealAll" aria-pressed="false">显示全部释义</button>
     <button type="button" class="btn" id="shuffle" aria-pressed="false">乱序</button>
     <button type="button" class="btn" id="accent" title="切换美音 / 英音">美音</button>
+    <button type="button" class="btn" id="rate" title="发音的播放速度">语速 1×</button>
     <button type="button" class="btn" id="synth" aria-pressed="false" hidden title="录音放不了时，用电脑合成的语音读">合成语音</button>
     <button type="button" class="btn" id="fit" aria-pressed="true" title="一屏放下整页 500 个词">满屏</button>
     <button type="button" class="btn" id="smaller" title="字小一点">A−</button>
@@ -3100,6 +3103,7 @@ const state = {
   custom: saved.custom || [],             // 自己添加的 {w, m}
   accent: saved.accent === 'uk' ? 'uk' : 'us',
   size: Number.isInteger(saved.size) ? Math.min(3, Math.max(0, saved.size)) : (matchMedia('(max-width: 760px)').matches ? 1 : 0),
+  rate: [0, 1, 2].includes(saved.rate) ? saved.rate : 0,     // 语速档位，见 RATES
   synth: saved.synth === true,           // 录音放不了时是否允许用合成语音（默认不用）
   view: 'all', cat: '', q: '', page: 0,
   showAll: false, flipped: new Set(), order: null
@@ -3107,7 +3111,7 @@ const state = {
 function saveLocal() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      book: [...state.book], custom: state.custom, accent: state.accent, size: state.size, synth: state.synth
+      book: [...state.book], custom: state.custom, accent: state.accent, size: state.size, synth: state.synth, rate: state.rate
     }));
   } catch (e) {}
 }
@@ -3311,6 +3315,7 @@ function render() {
   $('fit').setAttribute('aria-pressed', !mq.matches && state.size === 0);
   $('smaller').disabled = state.size === 0;
   $('larger').disabled = state.size === 3;
+  $('rate').textContent = '语速 ' + RATES[state.rate] + '×';
   $('synth').setAttribute('aria-pressed', state.synth);
   if (state.synth) $('synth').hidden = false;
 }
@@ -3323,7 +3328,7 @@ function rank(it) {
 /* ---------- 发音：只放录音。先有道词典，有道放不出来就依次换备用源；不自动用合成语音 ---------- */
 const enc = encodeURIComponent;
 const SOURCES = [
-  { name: '有道词典', host: 'dict.youdao.com', accent: true,
+  { name: '有道词典', host: 'dict.youdao.com', accent: true, cached: true,
     get: (w, uk) => 'https://dict.youdao.com/dictvoice?audio=' + enc(w) + '&type=' + (uk ? 1 : 2) },
   { name: 'Google 词典（牛津录音）', host: 'ssl.gstatic.com', wordsOnly: true, accent: true,
     get: (w, uk) => 'https://ssl.gstatic.com/dictionary/static/sounds/oxford/' + enc(w.toLowerCase()) + '--_' + (uk ? 'gb' : 'us') + '_1.mp3' },
@@ -3336,7 +3341,30 @@ const SOURCES = [
       return urls.find(u => (uk ? /-uk\.mp3$/ : /-us\.mp3$/).test(u)) || urls[0];
     } }
 ];
-const player = new Audio();
+const RATES = [1, 1.25, 1.5];
+const player = new Audio();         // 备用源共用这一个播放器
+const cache = new Map();            // 有道音频：地址 → 已经在后台加载的 Audio，点的时候直接播
+let current = null;
+function warm(url) {
+  let a = cache.get(url);
+  if (a) return a;
+  a = new Audio();
+  a.preload = 'auto';
+  a.src = url;
+  try { a.load(); } catch (e) {}
+  cache.set(url, a);
+  if (cache.size > 80) {                                   // 只留最近的 80 条
+    const oldest = cache.keys().next().value, old = cache.get(oldest);
+    cache.delete(oldest);
+    if (old !== current) { old.removeAttribute('src'); try { old.load(); } catch (e) {} }
+  }
+  return a;
+}
+const youdaoUrl = w => SOURCES[0].get(w, state.accent === 'uk');
+function warmRow(r) {
+  const it = r && index.get(r.dataset.k);
+  if (it && !blockedHosts.has(SOURCES[0].host)) warm(youdaoUrl(it.w));
+}
 const blockedHosts = new Set();     // 被页面安全策略拦掉的音频来源（Claude 的在线页面会拦所有外部音频）
 let playToken = 0, markTimer = 0, tts = null;
 document.addEventListener('securitypolicyviolation', e => {
@@ -3351,15 +3379,19 @@ function setAudioState(text, warn) {
   el.textContent = text;
   el.classList.toggle('warn', !!warn);
 }
-function playUrl(url, token) {
+function playUrl(url, el) {
   return new Promise((resolve, reject) => {
     let done = false;
     const fin = why => { if (done) return; done = true; clearTimeout(timer); why ? reject(why) : resolve(); };
     const timer = setTimeout(() => fin('timeout'), 6000);
-    player.onerror = () => fin('error');
-    player.onplaying = () => fin();
-    player.src = url;
-    const p = player.play();
+    el.onerror = () => fin('error');
+    el.onplaying = () => fin();
+    if (el === player) el.src = url;
+    else { try { el.currentTime = 0; } catch (e) {} }
+    el.defaultPlaybackRate = el.playbackRate = RATES[state.rate];
+    current = el;
+    if (el.error) return fin('error');
+    const p = el.play();
     if (p) p.catch(err => fin(err && err.name === 'AbortError' ? 'stale' : 'error'));
   });
 }
@@ -3369,6 +3401,7 @@ async function speak(word, row) {
   row.classList.add('playing');
   clearTimeout(markTimer);
   markTimer = setTimeout(() => row.classList.remove('playing'), 1400);
+  if (current) { try { current.pause(); } catch (e) {} }
   try { speechSynthesis.cancel(); } catch (e) {}
   if (tts) { try { tts.stop(); } catch (e) {} }
 
@@ -3376,14 +3409,17 @@ async function speak(word, row) {
   for (const src of SOURCES) {
     if (blockedHosts.has(src.host)) continue;
     if (src.wordsOnly && !/^[A-Za-z'-]+$/.test(word)) continue;
+    let url = '';
     try {
       const got = src.get(word, uk);
-      const url = got && got.then ? await got : got;      // 有道是同步拿地址，保证在这次点击里直接开始播放
+      url = got && got.then ? await got : got;            // 有道是同步拿地址，保证在这次点击里直接开始播放
       if (token !== playToken) return;
-      await playUrl(url, token);
+      await playUrl(url, src.cached ? warm(url) : player);
       if (token === playToken) setAudioState('发音：' + src.name + (src.accent ? ' · ' + accentName() : ''));
+      for (let r = row.nextElementSibling, i = 0; r && i < 5; r = r.nextElementSibling, i++) warmRow(r);   // 顺手把下面几个词先加载好
       return;
     } catch (why) {
+      if (src.cached) cache.delete(url);
       if (token !== playToken || why === 'stale') return;
     }
   }
@@ -3399,7 +3435,7 @@ async function speak(word, row) {
 function synthSpeak(word, token) {
   if (tts) {
     setAudioState('发音：合成语音（Claude）');
-    Promise.resolve(tts.speak(word, { language: 'en' })).catch(() => {
+    Promise.resolve(tts.speak(word, { language: 'en', rate: RATES[state.rate] })).catch(() => {
       if (token === playToken) browserSpeak(word);
     });
     return;
@@ -3410,7 +3446,7 @@ function browserSpeak(word) {
   try {
     const u = new SpeechSynthesisUtterance(word);
     u.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
-    u.rate = 0.9;
+    u.rate = 0.9 * RATES[state.rate];
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
     setAudioState('发音：合成语音（浏览器） · ' + accentName());
@@ -3450,6 +3486,11 @@ grid.addEventListener('click', e => {
   }
 });
 
+grid.addEventListener('pointerover', e => {            // 鼠标移上去或手指刚碰到时就开始加载这个词的发音
+  const w = e.target.closest && e.target.closest('.w');
+  if (w) warmRow(w.closest('.row'));
+});
+
 function goto(page) { state.page = page; sheet.scrollTop = 0; render(); }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
   state.view = b.dataset.view; state.flipped.clear(); goto(0);
@@ -3464,6 +3505,7 @@ $('accent').addEventListener('click', () => {
 function setSize(s) { state.size = Math.min(3, Math.max(0, s)); saveLocal(); render(); }
 mq.addEventListener('change', render);
 $('synth').addEventListener('click', () => { state.synth = !state.synth; saveLocal(); render(); });
+$('rate').addEventListener('click', () => { state.rate = (state.rate + 1) % RATES.length; saveLocal(); render(); });
 $('fit').addEventListener('click', () => setSize(0));
 $('smaller').addEventListener('click', () => setSize(state.size - 1));
 $('larger').addEventListener('click', () => setSize(state.size + 1));
