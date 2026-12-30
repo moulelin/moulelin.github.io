@@ -76,7 +76,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .k:hover,.row.inbook .k{color:var(--star)}
 .cover{display:block;width:100%;min-height:150px;border:0;border-radius:14px;background:var(--mask);color:var(--ink-2);font-size:17px}
 .cover:hover{background:var(--mask-h)}
-.row.open .cover,.row:not(.open) .info{display:none}
+.row.open .knowBtn,.row.open .cover,.row:not(.open) .info{display:none}
 .info{display:grid;gap:16px;min-width:0;font-size:15.5px;line-height:1.65}
 .info p{margin:0}
 .info .g{font-size:25px;font-weight:600;line-height:1.35}
@@ -101,7 +101,11 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .arts li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start}
 .arts .ar{justify-self:start;margin-top:3px;font-size:13px}
 .f{white-space:pre-line;font-size:14px;color:var(--ink-2)}
-.hideBtn{justify-self:start}
+.acts{display:flex;gap:10px}
+.nextBtn,.acts .btn{height:52px;font-size:17px}
+.nextBtn{flex:1}
+.knowBtn{display:block;width:100%;margin-top:12px}
+.row.open .knowBtn{display:none}
 
 #empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-2)}
 
@@ -109,7 +113,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:5px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
 .foot .warn{color:var(--ink);background:var(--hl);padding:1px 7px;border-radius:4px}
 .pager{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-.pager button{width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:15px;line-height:1}
+.pager button{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:13px;line-height:1}
 .pager button:disabled{opacity:.35;cursor:default}
 #jump{width:58px;height:24px;padding:0 4px;text-align:center}
 
@@ -131,7 +135,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
   .w{font-size:34px}.art p{font-size:22px;padding:18px 22px}.cover{min-height:76px}
   #jump{height:32px}
   .pager{width:100%;justify-content:space-between}
-  .pager button{width:48px;height:32px}
+  .pager{gap:6px}.pager button{height:40px;padding:0 12px;font-size:15px}
 }
 
 /* add-word dialog */
@@ -182,8 +186,8 @@ dialog .field{width:100%;height:34px;font-size:14px}
   <span class="gap"></span>
   <div class="pager">
     <label>第 <input id="jump" class="field" type="number" min="1" inputmode="numeric" aria-label="跳到第几个词"></label><span id="pageInfo"></span>
-    <button type="button" id="prev" aria-label="上一个词" title="上一个词（←）">‹</button>
-    <button type="button" id="next" aria-label="下一个词" title="下一个词（→）">›</button>
+    <button type="button" id="prev" aria-label="上一个词" title="上一个词（←）">← 上一个</button>
+    <button type="button" id="next" aria-label="下一个词" title="下一个词（→）">下一个 →</button>
   </div>
 </footer>
 
@@ -363,7 +367,7 @@ function rowEl(it) {
   if (it.p) left.append(el('p', 'ph', '/' + it.p.split(/;|,\s/)[0].trim().replace(/\^/g, 'ɡ').replace(/ә/g, 'ə').replace(/'/g, 'ˈ').replace(/,/g, 'ˌ').replace(/:/g, 'ː') + '/'));      // 音标：紧跟在单词下面
 
   const right = el('div', 'right');
-  const cover = el('button', 'cover', n ? '点击看释义、例句、语法和冠词' : '点击看释义');
+  const cover = el('button', 'cover', n ? '不认识，看释义、例句、语法和冠词' : '不认识，看释义');
   cover.type = 'button';
   const info = el('div', 'info');
   const top = el('div', 'top');
@@ -393,8 +397,15 @@ function rowEl(it) {
   if (it.f) info.append(el('p', 'f', it.f));
   const hide = el('button', 'btn hideBtn', '遮住，再考自己一次');
   hide.type = 'button';
-  info.append(hide);
-  right.append(cover, info);
+  const know = el('button', 'btn primary nextBtn knowBtn', '认识，下一个 →');
+  know.type = 'button';
+  const nx = el('button', 'btn primary nextBtn', '下一个 →');
+  nx.type = 'button';
+  const acts = el('div', 'acts');
+  acts.append(hide, nx);
+  info.append(acts);
+  know.disabled = nx.disabled = state.page >= pages - 1;
+  right.append(cover, know, info);
 
   r.append(left, right);
   return r;
@@ -626,7 +637,9 @@ grid.addEventListener('click', e => {
   if (!b) return;
   const r = b.closest('.row'), k = r.dataset.k, it = index.get(k);
   if (!it) return;
-  if (b.classList.contains('w')) {
+  if (b.classList.contains('nextBtn')) {
+    turn(1);
+  } else if (b.classList.contains('w')) {
     speak(it.w, r);
   } else if (b.matches('.cover, .hideBtn')) {
     state.flipped.has(k) ? state.flipped.delete(k) : state.flipped.add(k);
