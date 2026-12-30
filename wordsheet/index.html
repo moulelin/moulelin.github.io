@@ -90,6 +90,7 @@ h1{font:600 19px/1 var(--serif);letter-spacing:.06em;margin:0 6px 0 0}
 .parts b{display:block;font:600 22px/1.2 var(--serif)}
 .t{padding-left:12px;border-left:4px solid var(--star)}
 .scene{font-size:19px;line-height:1.8}.scene b{font-weight:700}.scene .me{border-bottom:3px solid var(--star)}
+.scene .at{display:block;font:600 14px/1.6 var(--sans);color:var(--ink-2)}
 .scene small{margin-top:6px;line-height:1.5}
 .t small{display:block;color:var(--ink-2);font-size:13.5px}
 .sec{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
@@ -475,7 +476,7 @@ function rowEl(it) {
     const parts = el('div', 'parts');
     n.parts.forEach((p, i) => { const s = el('span', partColor(n, i)); s.append(el('b', '', p[0]), p[1]); parts.append(s); });
     const t = el('p', 't scene');                  // 记忆画面：里面的词根按图和拆解的颜色标出
-    t.append(el('b', 'lead', '画面：'));
+    t.append(el('span', 'at', '你的一天 · ' + n.at));
     n.pic.split(/([A-Za-zÀ-ÿ]+(?:[ -][A-Za-zÀ-ÿ]+)*)/).forEach((x, i) => {
       if (i % 2 === 0) { t.append(x); return; }
       const k = n.parts.findIndex(p => p[0].trim().replace(/-/g, '') === x || p[0].trim().startsWith(x) && x.length > 2);
@@ -955,7 +956,7 @@ function chatItem() { const r = grid.querySelector('.row'); return r ? index.get
 function chatContext(it) {
   const n = it.n;
   return ['单词：' + it.w, '释义：' + it.m, it.e && '英文解释：' + it.e, it.f && '词典义项：' + it.f,
-    n && '记忆法：' + n.hook + '（' + n.real + '）', n && '画面：' + n.pic, n && '例句：' + plain(n.ex) + '\n译文：' + n.zh,
+    n && '记忆法：' + n.hook + '（' + n.real + '）', n && '画面（' + n.at + '）：' + n.pic, n && '例句：' + plain(n.ex) + '\n译文：' + n.zh,
     n && '语法讲解：' + n.gram.map(g => g.t + '：' + g.what + ' 公式：' + g.f).join('\n'), n && '冠词讲解：' + n.art.join('\n')].filter(Boolean).join('\n');
 }
 function rich(box, text) {                          // 只认 **加粗** 和 `代码`，其余都当普通文字
