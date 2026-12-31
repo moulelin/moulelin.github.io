@@ -23,7 +23,7 @@ jobs:
 
           URL = "https://fancy-9e6a8-default-rtdb.europe-west1.firebasedatabase.app/fancy/state.json"
           PATH = "fancy/progress-backup.json"
-          REVOKED = {9}  # whispers withdrawn on purpose; must match REVOKED in fancy/index.html
+          REVOKED = set()  # whispers withdrawn on purpose; must match REVOKED in fancy/index.html
 
           with urllib.request.urlopen(URL, timeout=30) as r:
               remote = json.load(r)
